@@ -1,9 +1,10 @@
 import { luckyWheelUrl } from './giftActions';
+import { ChatPhraseActions } from './ChatPhraseActions';
 import { useState } from 'react';
 import GiftPicker from './GiftPicker';
 import { giftOptions } from './giftCatalog';
-import type { GiftAction, Settings } from './types';
-export default function Actions({ settings, update, test }: { settings: Settings; update: (fn: (s: Settings) => Settings) => void; test: (rule: GiftAction) => Promise<void> }) {
+import type { ChatPhraseAction, GiftAction, Settings } from './types';
+export default function Actions({ settings, update, test, testChat }: { settings: Settings; update: (fn: (s: Settings) => Settings) => void; test: (rule: GiftAction) => Promise<void>; testChat: (rule: ChatPhraseAction) => Promise<void> }) {
   const [testing, setTesting] = useState<string | null>(null);
   const rules = settings.giftActions || [];
   const change = (id: string, patch: Partial<GiftAction>) => update(s => ({ ...s, giftActions: (s.giftActions || []).map(r => r.id === id ? { ...r, ...patch } : r) }));
@@ -13,10 +14,12 @@ export default function Actions({ settings, update, test }: { settings: Settings
     if (path) change(rule.id, image ? { imagePath: path } : { soundPath: path });
   }
   return <>
-    <header><div><small>ACTIONS</small><h1>If this gift, then that action</h1></div><button className="primary" onClick={add}>＋ Add rule</button></header>
+    <header><div><small>ACTIONS</small><h1>Actions</h1></div></header>
+    <ChatPhraseActions settings={settings} update={update} test={testChat}/>
+    <div className="row"><h2>Gift actions</h2><button onClick={add}>Add gift rule</button></div>
     <p>Choose a gift and what it triggers. Each matching rule runs once when the gift combo finishes. Rules save automatically.</p>
     <p className="muted">Actions run alongside Gift Reactions. TTS actions use your voice settings and require TTS to be enabled. Overlays appear on your gift overlay source.</p>
-    {!rules.length && <section className="card"><h2>Create your first action</h2><p>For example: if someone sends a Rose, then send a spin request to Lucky Wheel.</p><button onClick={add}>Add a gift rule</button></section>}
+
     {rules.map((r, index) => <section className="card form" key={r.id}>
       <div className="row"><h2>Rule {index + 1}</h2><label><input type="checkbox" checked={r.enabled} onChange={e => change(r.id, { enabled: e.target.checked })}/> Enabled</label><button onClick={() => update(s => ({ ...s, giftActions: (s.giftActions || []).filter(x => x.id !== r.id) }))}>Remove rule</button></div>
       <h3>IF someone sends</h3>

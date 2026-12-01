@@ -20,6 +20,7 @@ const bool = (keys: string): Schema => Object.fromEntries(keys.split(' ').map(k 
 const schemas: Record<string, Schema> = {
   soundClips: {...str('path name tags hotkey'), ...bool('favorite')},
   reactions: {...str('id giftName message soundPath?'), ...bool('speak overlay enabled?'), ...num('volume?')},
+  chatPhraseActions: {...str('id phrase soundPath imagePath'), ...bool('enabled'), ...num('volume durationMs')},
   giftActions: {...str('id giftName message soundPath imagePath webhookUrl? webhookBody?'), ...bool('enabled'), ...num('minimumCount volume durationMs'), kind:['sound','tts','overlay','webhook'], 'webhookMethod?':['GET','POST']},
   superFans: {...str('id username message imagePath soundPath'), ...bool('enabled'), ...num('durationMs volume?')},
   giftCatalog: str('name imageUrl?'), stickerCatalog: str('id name imageUrl?'),

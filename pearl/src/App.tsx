@@ -9,7 +9,8 @@ import Updates from './Updates';
 import { chatTtsFilterReason } from "./ttsFilters";
 import Actions from './Actions';
 import { matchesGiftAction, giftWebhookUrl } from './giftActions';
-import type { GiftAction } from './types';
+import { matchesChatPhraseAction } from './matchChatPhraseAction';
+import type { ChatPhraseAction, GiftAction } from './types';
 import OverlayLibrary from "./OverlayLibrary";
 import LikeRankings from "./LikeRankings";
 import GiftReactions from "./GiftReactions";
@@ -104,6 +105,19 @@ export default function App() {
   function updateSuperFan(id: string, change: Partial<SuperFanProfile>) { setSettings(current => ({ ...current, superFans: current.superFans.map(profile => profile.id === id ? { ...profile, ...change } : profile) })); }
   function addSuperFan() { const username = superFanDraft.username.trim().replace(/^@/, ""); if (!username) return; if (settings.superFans.some(profile => profile.username.toLowerCase() === username.toLowerCase())) { log("error", `@${username} already has a Super Fan overlay`); return; } const profile: SuperFanProfile = { id: crypto.randomUUID(), username, message: superFanDraft.message.trim() || "Welcome {username}!", imagePath: "", soundPath: "", volume: 1, durationMs: 6000, enabled: true }; setSettings(current => ({ ...current, superFans: [...current.superFans, profile] })); setSuperFanDraft({ username: "", message: "Welcome {username}!" }); }
   async function showSuperFan(event: LiveEvent, previewProfile?: SuperFanProfile) { const current = settingsRef.current; const normalized = event.user.trim().replace(/^@/, "").toLowerCase(); const profile = previewProfile || current.superFans.find(item => item.enabled && item.username.trim().replace(/^@/, "").toLowerCase() === normalized); const message = fill(profile?.message || current.superFanTemplate, event); const imagePath = profile?.imagePath || current.superFanImagePath; const soundPath = profile?.soundPath || current.superFanSoundPath; const soundVolume = profile?.soundPath ? (profile.volume ?? 1) : (current.superFanSoundVolume ?? 1); const durationMs = profile?.durationMs || current.superFanDurationMs; const result = await window.streamPulseCore?.overlayShow({ channel: "superfan", title: profile ? `Welcome ${viewerName(event)}!` : "Super Fan entered!", body: message, imagePath, durationMs }); if (result?.ok === false) log("error", result.error || "Overlay picture could not be loaded"); if (soundPath) await playSound(soundPath, profile ? `Super Fan ${viewerName(event)}` : "Super Fan", soundVolume); log("action", `Super Fan overlay${profile ? ` for ${viewerName(event)}` : " (fallback)"}: ${message}`); }
+  async function runChatPhraseAction(rule: ChatPhraseAction, event: LiveEvent) {
+    const results = await Promise.allSettled([
+      rule.soundPath && playSound(rule.soundPath, `Chat phrase: ${rule.phrase}`, rule.volume),
+      rule.imagePath && (async () => {
+        const result = await window.streamPulseCore?.overlayShow({ title: viewerName(event), body: rule.phrase.trim(), imagePath: rule.imagePath, durationMs: rule.durationMs });
+        if (!result?.ok) throw new Error(result?.error || 'Overlay unavailable');
+      })(),
+    ]);
+    for (const result of results) {
+      if (result.status === 'rejected') log('error', `Chat phrase action failed: ${String(result.reason)}`);
+    }
+    if (results.every(result => result.status === 'fulfilled')) log('action', `Chat phrase: ${rule.phrase}`);
+  }
   async function runGiftAction(rule: GiftAction, event: LiveEvent) {
     try {
       const message = fill(rule.message, event);
@@ -130,7 +144,11 @@ export default function App() {
       else log("blocked", reaction ? `Sticker ${event.stickerId} sound is disabled` : `No sound configured for sticker ${event.stickerId}. Open Sticker Sounds to add one.`);
       return;
     }
-    if (event.type === "Chat") { if (!allowed(event)) { log("blocked", `Chat from ${viewerName(event)} skipped by ${settingsRef.current.audience} filter`); return; } const reason = chatTtsFilterReason(event.detail || "", settingsRef.current); if (reason) { log("blocked", "Chat from " + viewerName(event) + " skipped: " + reason); return; } speak(fill(settingsRef.current.chatTemplate, event)); return; }
+    if (event.type === "Chat") {
+      for (const rule of settingsRef.current.chatPhraseActions || []) {
+        if (matchesChatPhraseAction(rule, event)) void runChatPhraseAction(rule, event);
+      }
+      if (!allowed(event)) { log("blocked", `Chat from ${viewerName(event)} skipped by ${settingsRef.current.audience} filter`); return; } const reason = chatTtsFilterReason(event.detail || "", settingsRef.current); if (reason) { log("blocked", "Chat from " + viewerName(event) + " skipped: " + reason); return; } speak(fill(settingsRef.current.chatTemplate, event)); return; }
     if (event.type === "Follow") { if (settingsRef.current.followEnabled) speak(fill(settingsRef.current.followTemplate, event)); else log("blocked", `Follow response for ${viewerName(event)} is disabled`); await playSound(settingsRef.current.followSoundPath, "follow"); return; }
     if (event.type === "SuperFanJoin") { const current = settingsRef.current; if (!current.superFanEnabled || profile?.enabled === false) log("blocked", `Super Fan overlay for ${viewerName(event)} is disabled`); else { announcedSuperFansRef.current.add(normalized); await showSuperFan(event, profile); } return; }
     for (const rule of settingsRef.current.giftActions || []) { if (matchesGiftAction(rule, event)) await runGiftAction(rule, event); }
@@ -199,7 +217,7 @@ export default function App() {
       <section className="card"><h2>Recent chat</h2>{events.filter(e=>e.type==="Chat").slice(0,15).map(e=><div className="activity" key={e.id}><time>{e.time}</time><span><b>{viewerName(e)}</b> · {followerLabel(e)} · {e.detail}</span></div>)}</section>
     </>}
     {page === "Song Requests" && <SpotifyRequests/>}
-    {page === "Actions" && <Actions settings={settings} update={setSettings} test={rule => runGiftAction(rule, { id: crypto.randomUUID(), type: "Gift", user: "GoldFan", detail: "Action test", time: new Date().toLocaleTimeString(), giftName: rule.giftName, count: rule.minimumCount, comboComplete: true })}/>}
+    {page === "Actions" && <Actions settings={settings} update={setSettings} testChat={rule => runChatPhraseAction(rule, { id: crypto.randomUUID(), type: "Chat", user: "GoldFan", detail: rule.phrase, time: new Date().toLocaleTimeString() })} test={rule => runGiftAction(rule, { id: crypto.randomUUID(), type: "Gift", user: "GoldFan", detail: "Action test", time: new Date().toLocaleTimeString(), giftName: rule.giftName, count: rule.minimumCount, comboComplete: true })}/>}
     {page === "Gift Reactions" && <GiftReactions settings={settings} update={setSettings} pickSound={()=>window.streamPulseCore?.pickSound() || Promise.resolve(null)} preview={playSound}/>}
     {page === "Like Rankings" && <LikeRankings overlayUrl={overlayUrl} secure={secureOverlay} settings={settings} update={setSettings}/>}
     {page === "Sticker Sounds" && <StickerSounds settings={settings} update={setSettings} pickSound={()=>window.streamPulseCore?.pickSound() || Promise.resolve(null)} preview={playSound} connected={status === "connected"} notice={stickerNotice}/>}
