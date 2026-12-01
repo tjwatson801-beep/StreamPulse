@@ -48,6 +48,7 @@ export function ChatPhraseActions({ settings, update, test }: Props) {
         <button onClick={() => pick(rule.id, 'imagePath')}>Choose image or GIF</button>
         {rule.imagePath && <><span>{rule.imagePath.split(/[\\/]/).pop()}</span><button onClick={() => change(rule.id, { imagePath: '' })}>Clear image</button></>}
       </div>
+      <small>In the file picker, choose GIF files to show only .gif files.</small>
       {rule.imagePath && <label>Image duration (seconds)<input type="number" min="1" max="15" value={rule.durationMs / 1000} onChange={event => change(rule.id, { durationMs: Math.min(15000, Math.max(1000, Number(event.target.value) * 1000 || 5000)) })}/></label>}
       <div className="row">
         <button onClick={() => pick(rule.id, 'soundPath')}>Choose sound</button>
