@@ -115,6 +115,26 @@ function next(){
 }
 function render(d){`).replace("  if(d.type!=='gift-alert'||d.channel||(d.id&&seen.has(d.id)))return;", "");
 }
+function superFanOverlayHtml() {
+  return queuedOverlayHtml("superfan")
+    .replace("));render(d);\n  setTimeout(()=>{busy=false;next()},d.durationMs+300);",
+      "));render(d,()=>setTimeout(()=>{busy=false;next()},d.durationMs+300));")
+    .replace("function render(d){", "function render(d,onReveal){")
+    .replace("  img.onload=()=>{img.style.display='block'};img.onerror=()=>{img.style.display='none'};", "")
+    .replace("  if(d.imageUrl)img.src=d.imageUrl;\n  void a.offsetWidth;a.classList.add('show');a.dataset.alertId=d.id||'';\n  timer=setTimeout(()=>a.classList.remove('show'),Number(d.durationMs)||4000);", `  let imageTimeout;
+  function reveal(showImage){
+    clearTimeout(imageTimeout);img.onload=null;img.onerror=null;
+    img.style.display=showImage?'block':'none';
+    void a.offsetWidth;a.classList.add('show');a.dataset.alertId=d.id||'';
+    timer=setTimeout(()=>a.classList.remove('show'),d.durationMs);
+    onReveal();
+  }
+  if(!d.imageUrl){reveal(false);return}
+  img.onload=()=>reveal(true);
+  img.onerror=()=>reveal(false);
+  imageTimeout=setTimeout(()=>reveal(false),4000);
+  img.src=d.imageUrl;`);
+}
 function libraryHtml(kind: string) {
   const html = overlayHtml.replace('<body>', kind === 'gift-highlight' ? '<body class="banner">' : '<body>').replace("</style>", `
 @font-face{font-family:"Permanent Marker";src:url("/fonts/PermanentMarker-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
@@ -203,7 +223,7 @@ export async function startOverlayServer(port = OVERLAY_PORT) {
     app.get("/fonts/PermanentMarker-Regular.ttf", (_req, res) => res.sendFile(path.join(__dirname, "../dist/fonts/PermanentMarker-Regular.ttf")));
     app.get("/health", (_req, res) => res.json({ ok: true, app: "StreamPulse Core" }));
     app.get("/overlay/likes", (_req, res) => res.set("Cache-Control", "no-store").type("html").send(likesOverlayHtml));
-    app.get("/overlay/superfans", (_req, res) => res.set("Cache-Control", "no-store").type("html").send(queuedOverlayHtml("superfan")));
+    app.get("/overlay/superfans", (_req, res) => res.set("Cache-Control", "no-store").type("html").send(superFanOverlayHtml()));
     app.get("/overlay/chat-phrases", (_req, res) => res.set("Cache-Control", "no-store").type("html").send(queuedOverlayHtml("chat-phrase")));
     app.get("/overlay/gifts", (_req, res) => res.set("Cache-Control", "no-store").type("html").send(queuedOverlayHtml()));
     app.get("/overlay/library/:kind", (req, res) => {
