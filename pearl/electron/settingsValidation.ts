@@ -29,7 +29,7 @@ const schemas: Record<string, Schema> = {
 export function validateSettings(value: unknown): Record<string, any> {
   const state = fields(value, {
     ...str('soundLibraryFolder username likesTextColor likesCountColor likesLeaderColor likesFont voiceURI chatTemplate followTemplate followSoundPath superFanTemplate superFanImagePath superFanSoundPath permanentOverlayHostname defaultGiftTemplate defaultGiftSoundPath ttsBlockedPhrases'),
-    ...bool('autoConnectLive setupComplete likesShowBorder ttsEnabled followEnabled superFanEnabled stickerSoundsEnabled ttsSkipLinks ttsSkipCommands giftReactionsEnabled giftCatalogSample'),
+    ...bool('transparentGiftAlerts transparentChatAlerts transparentSuperFanAlerts autoConnectLive setupComplete likesShowBorder ttsEnabled followEnabled superFanEnabled stickerSoundsEnabled ttsSkipLinks ttsSkipCommands giftReactionsEnabled giftCatalogSample'),
     ...num('likesTopCount superFanSoundVolume defaultGiftSoundVolume soundMasterVolume likesTextScale likesWidth likesBackgroundOpacity volume rate pitch superFanDurationMs giftCatalogUpdatedAt'),
     soundPlaybackMode:['overlap','queue','interrupt'], connectionProvider:['direct','tikfinity'], audience:['everyone','followers','subscribers']
   }, 'settings', true);

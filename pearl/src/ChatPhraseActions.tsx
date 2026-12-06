@@ -42,6 +42,7 @@ export function ChatPhraseActions({ settings, update, test, overlayUrl }: Props)
     <label>Chat phrase overlay URL
       <div className="row"><input readOnly value={overlayUrl}/><button onClick={() => navigator.clipboard.writeText(overlayUrl)}>Copy URL</button></div>
     </label>
+    <label className="switch"><input type="checkbox" checked={settings.transparentChatAlerts ?? false} onChange={event => update(current => ({ ...current, transparentChatAlerts: event.target.checked }))}/> Transparent chat alert background</label>
     {(settings.chatPhraseActions || []).map(rule => <section className="card form" key={rule.id}>
       <div className="row">
         <label><input type="checkbox" checked={rule.enabled} onChange={event => change(rule.id, { enabled: event.target.checked })}/> Enabled</label>

@@ -20,9 +20,15 @@ export function processLibraryEvent(event: LiveEvent, before = 0, after = 0) {
 let likesTimer: ReturnType<typeof setTimeout> | null = null;
 export function publishLikes() { if (likesTimer) return; likesTimer = setTimeout(() => { likesTimer = null; broadcast(likesTracker.snapshot()); }, 250); }
 const likesColor = (value: unknown, fallback: string) => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+let transparentAlertChannels = new Set<string>();
 let likesAppearance = { type: "likes-appearance",
         topCount: 10, opacity: 95, border: true, font: "Segoe UI", textScale: 100, width: 480, textColor: "#effff9", countColor: "#effff9", leaderColor: "#ffe2a0" };
-export function setLikesAppearance(state: { likesTopCount?: unknown; likesTextColor?: unknown; likesCountColor?: unknown; likesLeaderColor?: unknown; likesBackgroundOpacity?: unknown; likesShowBorder?: unknown; likesFont?: unknown; likesTextScale?: unknown; likesWidth?: unknown; overlayLibrary?: unknown; giftCatalog?: unknown }) {
+export function setLikesAppearance(state: { transparentGiftAlerts?: unknown; transparentChatAlerts?: unknown; transparentSuperFanAlerts?: unknown; likesTopCount?: unknown; likesTextColor?: unknown; likesCountColor?: unknown; likesLeaderColor?: unknown; likesBackgroundOpacity?: unknown; likesShowBorder?: unknown; likesFont?: unknown; likesTextScale?: unknown; likesWidth?: unknown; overlayLibrary?: unknown; giftCatalog?: unknown }) {
+    transparentAlertChannels = new Set([
+        ...(state.transparentGiftAlerts === true ? [''] : []),
+        ...(state.transparentChatAlerts === true ? ['chat-phrase'] : []),
+        ...(state.transparentSuperFanAlerts === true ? ['superfan'] : []),
+    ]);
     overlayLibrary.configure(state.overlayLibrary, state.giftCatalog);
     likesAppearance = { type: "likes-appearance",
         topCount: typeof state.likesTopCount === "number" && Number.isFinite(state.likesTopCount) ? Math.max(3, Math.min(10, Math.trunc(state.likesTopCount))) : 10,
@@ -39,7 +45,7 @@ const alertSession = randomUUID();
 let alertSequence = 0;
 const recentAlerts: Array<{ type: string; id: string; sequence: number; createdAt: number; [key: string]: unknown }> = [];
 function publishAlert(data: Record<string, unknown>) {
-    const alert = { ...data, type: "gift-alert", id: randomUUID(), sequence: ++alertSequence, createdAt: Date.now() };
+    const alert = { ...data, transparentCard: transparentAlertChannels.has(typeof data.channel === 'string' ? data.channel : ''), type: "gift-alert", id: randomUUID(), sequence: ++alertSequence, createdAt: Date.now() };
     recentAlerts.push(alert);
     while (recentAlerts.length > 100 || (recentAlerts[0] && recentAlerts[0].createdAt < Date.now() - 30000))
         recentAlerts.shift();
@@ -48,6 +54,7 @@ function publishAlert(data: Record<string, unknown>) {
 const overlayHtml = `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;background:transparent;overflow:hidden;font-family:Segoe UI,sans-serif}
 .alert{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%) scale(.85);min-width:440px;padding:28px 40px;border:2px solid #61ffd0;border-radius:26px;background:rgba(8,12,18,.92);color:white;text-align:center;opacity:0;transition:.25s}
+.alert[data-transparent]{background:transparent;border-color:transparent}
 .show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 img{display:none;max-width:320px;max-height:260px;object-fit:contain;margin:0 auto 14px}
 h1{margin:0;color:#61ffd0;font-size:34px}p{margin:8px 0 0;font-size:22px}
@@ -59,6 +66,7 @@ function receive(d){
   if(d.type!=='gift-alert'||d.channel||(d.id&&seen.has(d.id)))return;
   if(d.id){seen.add(d.id);if(seen.size>200)seen.delete(seen.values().next().value)}
   clearTimeout(timer);a.classList.remove('show');
+  a.toggleAttribute('data-transparent',d.transparentCard===true);
   t.textContent=d.title||'StreamPulse';b.textContent=d.body||'';
   const old=document.querySelector('#i'),img=document.createElement('img');img.id='i';
   img.onload=()=>{img.style.display='block'};img.onerror=()=>{img.style.display='none'};
