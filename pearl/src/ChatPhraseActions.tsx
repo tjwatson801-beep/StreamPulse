@@ -3,11 +3,12 @@ import type { ChatPhraseAction, Settings } from './types';
 
 type Props = {
   settings: Settings;
+  overlayUrl: string;
   update: (fn: (settings: Settings) => Settings) => void;
   test: (rule: ChatPhraseAction) => Promise<void>;
 };
 
-export function ChatPhraseActions({ settings, update, test }: Props) {
+export function ChatPhraseActions({ settings, update, test, overlayUrl }: Props) {
   const [testing, setTesting] = useState<string | null>(null);
 
   function change(id: string, patch: Partial<ChatPhraseAction>) {
@@ -37,7 +38,10 @@ export function ChatPhraseActions({ settings, update, test }: Props) {
 
   return <>
     <div className="row"><h2>Chat phrase actions</h2><button className="primary" onClick={add}>Add chat phrase rule</button></div>
-    <p>A full chat message like <code>!hype</code> can show an image or GIF, play a sound, or do both. Matching ignores capitalization and spaces at the ends. Images appear on your gift overlay source.</p>
+    <p>A full chat message like <code>!hype</code> can show an image or GIF, play a sound, or do both. Matching ignores capitalization and spaces at the ends. Add the chat overlay URL as a Link source in TikTok LIVE Studio.</p>
+    <label>Chat phrase overlay URL
+      <div className="row"><input readOnly value={overlayUrl}/><button onClick={() => navigator.clipboard.writeText(overlayUrl)}>Copy URL</button></div>
+    </label>
     {(settings.chatPhraseActions || []).map(rule => <section className="card form" key={rule.id}>
       <div className="row">
         <label><input type="checkbox" checked={rule.enabled} onChange={event => change(rule.id, { enabled: event.target.checked })}/> Enabled</label>

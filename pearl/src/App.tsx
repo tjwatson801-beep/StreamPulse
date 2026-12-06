@@ -109,7 +109,7 @@ export default function App() {
     const results = await Promise.allSettled([
       rule.soundPath && playSound(rule.soundPath, `Chat phrase: ${rule.phrase}`, rule.volume),
       rule.imagePath && (async () => {
-        const result = await window.streamPulseCore?.overlayShow({ title: viewerName(event), body: rule.phrase.trim(), imagePath: rule.imagePath, durationMs: rule.durationMs });
+        const result = await window.streamPulseCore?.overlayShow({ channel: 'chat-phrase', title: viewerName(event), body: rule.phrase.trim(), imagePath: rule.imagePath, durationMs: rule.durationMs });
         if (!result?.ok) throw new Error(result?.error || 'Overlay unavailable');
       })(),
     ]);
@@ -217,7 +217,7 @@ export default function App() {
       <section className="card"><h2>Recent chat</h2>{events.filter(e=>e.type==="Chat").slice(0,15).map(e=><div className="activity" key={e.id}><time>{e.time}</time><span><b>{viewerName(e)}</b> · {followerLabel(e)} · {e.detail}</span></div>)}</section>
     </>}
     {page === "Song Requests" && <SpotifyRequests/>}
-    {page === "Actions" && <Actions settings={settings} update={setSettings} testChat={rule => runChatPhraseAction(rule, { id: crypto.randomUUID(), type: "Chat", user: "GoldFan", detail: rule.phrase, time: new Date().toLocaleTimeString() })} test={rule => runGiftAction(rule, { id: crypto.randomUUID(), type: "Gift", user: "GoldFan", detail: "Action test", time: new Date().toLocaleTimeString(), giftName: rule.giftName, count: rule.minimumCount, comboComplete: true })}/>}
+    {page === "Actions" && <Actions settings={settings} update={setSettings} chatOverlayUrl={new URL("/overlay/chat-phrases", overlayUrl).href} testChat={rule => runChatPhraseAction(rule, { id: crypto.randomUUID(), type: "Chat", user: "GoldFan", detail: rule.phrase, time: new Date().toLocaleTimeString() })} test={rule => runGiftAction(rule, { id: crypto.randomUUID(), type: "Gift", user: "GoldFan", detail: "Action test", time: new Date().toLocaleTimeString(), giftName: rule.giftName, count: rule.minimumCount, comboComplete: true })}/>}
     {page === "Gift Reactions" && <GiftReactions settings={settings} update={setSettings} pickSound={()=>window.streamPulseCore?.pickSound() || Promise.resolve(null)} preview={playSound}/>}
     {page === "Like Rankings" && <LikeRankings overlayUrl={overlayUrl} secure={secureOverlay} settings={settings} update={setSettings}/>}
     {page === "Sticker Sounds" && <StickerSounds settings={settings} update={setSettings} pickSound={()=>window.streamPulseCore?.pickSound() || Promise.resolve(null)} preview={playSound} connected={status === "connected"} notice={stickerNotice}/>}

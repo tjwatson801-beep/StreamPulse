@@ -4,7 +4,7 @@ import { useState } from 'react';
 import GiftPicker from './GiftPicker';
 import { giftOptions } from './giftCatalog';
 import type { ChatPhraseAction, GiftAction, Settings } from './types';
-export default function Actions({ settings, update, test, testChat }: { settings: Settings; update: (fn: (s: Settings) => Settings) => void; test: (rule: GiftAction) => Promise<void>; testChat: (rule: ChatPhraseAction) => Promise<void> }) {
+export default function Actions({ settings, update, test, testChat, chatOverlayUrl }: { settings: Settings; chatOverlayUrl: string; update: (fn: (s: Settings) => Settings) => void; test: (rule: GiftAction) => Promise<void>; testChat: (rule: ChatPhraseAction) => Promise<void> }) {
   const [testing, setTesting] = useState<string | null>(null);
   const rules = settings.giftActions || [];
   const change = (id: string, patch: Partial<GiftAction>) => update(s => ({ ...s, giftActions: (s.giftActions || []).map(r => r.id === id ? { ...r, ...patch } : r) }));
@@ -15,7 +15,7 @@ export default function Actions({ settings, update, test, testChat }: { settings
   }
   return <>
     <header><div><small>ACTIONS</small><h1>Actions</h1></div></header>
-    <ChatPhraseActions settings={settings} update={update} test={testChat}/>
+    <ChatPhraseActions settings={settings} update={update} test={testChat} overlayUrl={chatOverlayUrl}/>
     <div className="row"><h2>Gift actions</h2><button onClick={add}>Add gift rule</button></div>
     <p>Choose a gift and what it triggers. Each matching rule runs once when the gift combo finishes. Rules save automatically.</p>
     <p className="muted">Actions run alongside Gift Reactions. TTS actions use your voice settings and require TTS to be enabled. Overlays appear on your gift overlay source.</p>

@@ -196,6 +196,7 @@ export async function startOverlayServer(port = OVERLAY_PORT) {
     app.get("/health", (_req, res) => res.json({ ok: true, app: "StreamPulse Core" }));
     app.get("/overlay/likes", (_req, res) => res.set("Cache-Control", "no-store").type("html").send(likesOverlayHtml));
     app.get("/overlay/superfans", (_req, res) => res.set("Cache-Control", "no-store").type("html").send(queuedOverlayHtml("superfan")));
+    app.get("/overlay/chat-phrases", (_req, res) => res.set("Cache-Control", "no-store").type("html").send(queuedOverlayHtml("chat-phrase")));
     app.get("/overlay/gifts", (_req, res) => res.set("Cache-Control", "no-store").type("html").send(queuedOverlayHtml()));
     app.get("/overlay/library/:kind", (req, res) => {
       if (!["like-pop", "gift-highlight"].includes(req.params.kind)) return res.sendStatus(404);
@@ -267,7 +268,7 @@ export async function showOverlayAlert(args: { title: string; body: string; imag
             backgroundImageUrl = `/media/${id}`;
         } catch (error) { imageError = `Could not load background: ${error instanceof Error ? error.message : String(error)}`; }
     }
-    publishAlert({ backgroundMode: backgroundMode === "image" && !backgroundImageUrl ? "theme" : backgroundMode, backgroundImageUrl, backgroundColor: /^#[0-9a-f]{6}$/i.test(args.backgroundColor || "") ? args.backgroundColor : "#10121c", backgroundOpacity: typeof args.backgroundOpacity === "number" && Number.isFinite(args.backgroundOpacity) ? Math.min(100, Math.max(0, args.backgroundOpacity)) : 90, font: libraryFonts.includes(args.font || "") ? args.font : "Segoe UI", maxBanners: typeof args.maxBanners === "number" && Number.isFinite(args.maxBanners) ? Math.min(5, Math.max(1, Math.floor(args.maxBanners))) : 1, channel: ["like-pop", "gift-highlight", "superfan"].includes(args.channel || "") ? args.channel : undefined, accent: /^#[0-9a-f]{6}$/i.test(args.accent || "") ? args.accent : "#62ffd1", theme: ["glow", "minimal", "spotlight"].includes(args.theme || "") ? args.theme : "glow", title: args.title, body: args.body, imageUrl, durationMs: Math.min(15000, Math.max(1000, Number(args.durationMs || 5000))) });
+    publishAlert({ backgroundMode: backgroundMode === "image" && !backgroundImageUrl ? "theme" : backgroundMode, backgroundImageUrl, backgroundColor: /^#[0-9a-f]{6}$/i.test(args.backgroundColor || "") ? args.backgroundColor : "#10121c", backgroundOpacity: typeof args.backgroundOpacity === "number" && Number.isFinite(args.backgroundOpacity) ? Math.min(100, Math.max(0, args.backgroundOpacity)) : 90, font: libraryFonts.includes(args.font || "") ? args.font : "Segoe UI", maxBanners: typeof args.maxBanners === "number" && Number.isFinite(args.maxBanners) ? Math.min(5, Math.max(1, Math.floor(args.maxBanners))) : 1, channel: ["like-pop", "gift-highlight", "superfan", "chat-phrase"].includes(args.channel || "") ? args.channel : undefined, accent: /^#[0-9a-f]{6}$/i.test(args.accent || "") ? args.accent : "#62ffd1", theme: ["glow", "minimal", "spotlight"].includes(args.theme || "") ? args.theme : "glow", title: args.title, body: args.body, imageUrl, durationMs: Math.min(15000, Math.max(1000, Number(args.durationMs || 5000))) });
     return { ok: !imageError, error: imageError || undefined };
 }
 function broadcast(data: unknown) {
