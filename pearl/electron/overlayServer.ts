@@ -121,16 +121,28 @@ function superFanOverlayHtml() {
       "));render(d,()=>setTimeout(()=>{busy=false;next()},d.durationMs+300));")
     .replace("function render(d){", "function render(d,onReveal){")
     .replace("  img.onload=()=>{img.style.display='block'};img.onerror=()=>{img.style.display='none'};", "")
-    .replace("  if(d.imageUrl)img.src=d.imageUrl;\n  void a.offsetWidth;a.classList.add('show');a.dataset.alertId=d.id||'';\n  timer=setTimeout(()=>a.classList.remove('show'),Number(d.durationMs)||4000);", `  let imageTimeout;
+    .replace("  if(d.imageUrl)img.src=d.imageUrl;\n  void a.offsetWidth;a.classList.add('show');a.dataset.alertId=d.id||'';\n  timer=setTimeout(()=>a.classList.remove('show'),Number(d.durationMs)||4000);", `  let imageTimeout,paintTimeout,revealed=false;
   function reveal(showImage){
-    clearTimeout(imageTimeout);img.onload=null;img.onerror=null;
+    if(revealed)return;
+    revealed=true;
+    clearTimeout(imageTimeout);clearTimeout(paintTimeout);img.onload=null;img.onerror=null;
     img.style.display=showImage?'block':'none';
     void a.offsetWidth;a.classList.add('show');a.dataset.alertId=d.id||'';
     timer=setTimeout(()=>a.classList.remove('show'),d.durationMs);
     onReveal();
   }
   if(!d.imageUrl){reveal(false);return}
-  img.onload=()=>reveal(true);
+  img.style.display='block';
+  img.onload=async()=>{
+    try{if(img.decode)await img.decode()}catch{reveal(false);return}
+    if(revealed)return;
+    clearTimeout(imageTimeout);
+    // Give the embedded browser a paint opportunity while the card is still hidden.
+    paintTimeout=setTimeout(()=>reveal(true),650);
+    if(typeof requestAnimationFrame==='function'){
+      requestAnimationFrame(()=>requestAnimationFrame(()=>reveal(true)));
+    }
+  };
   img.onerror=()=>reveal(false);
   imageTimeout=setTimeout(()=>reveal(false),4000);
   img.src=d.imageUrl;`);

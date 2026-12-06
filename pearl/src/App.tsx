@@ -166,7 +166,7 @@ export default function App() {
   const followerLabel = (e: LiveEvent) => e.isSubscriber ? "Subscriber" : e.isFollower ? "Follower" : "Everyone";
   const counts = useMemo(() => ({ chat: events.filter(e => e.type === "Chat").length, gifts: events.filter(e => e.type === "Gift").length, joins: events.filter(e => e.type === "Join").length }), [events]);
 
-  const superFanUrl = new URL("/overlay/superfans", overlayUrl).href;
+  const superFanUrl = new URL("/overlay/superfans?v=2", overlayUrl).href;
   const superFanRoster = <section className="card form">
     <h2>Individual Super Fan overlays</h2>
     <p>Add each Super Fan using their exact TikTok username. Matching ignores capitalization and a leading @.</p>
