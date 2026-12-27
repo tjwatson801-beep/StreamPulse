@@ -168,9 +168,21 @@ app.whenReady().then(async () => {
   if (!primaryInstance) return;
   analytics = new AnalyticsStore(app.getPath('userData'));
   setInterval(() => { if (analytics.current) analytics.save(); }, 30000).unref();
+  let monitor: BrowserWindow | undefined;
+  ipcMain.handle('analytics:monitor', async () => {
+    if (monitor && !monitor.isDestroyed()) { monitor.show(); monitor.focus(); return; }
+    const panel = monitor = new BrowserWindow({parent:window ?? undefined,width:720,height:820,minWidth:420,minHeight:420,
+      title:'Pearl · Live analytics',autoHideMenuBar:true,
+      webPreferences:{preload:path.join(__dirname,'monitor.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}});
+    panel.on('closed',()=>{monitor=undefined;});
+    panel.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+    panel.webContents.on('will-navigate',event=>event.preventDefault());
+    if(app.isPackaged) await panel.loadFile(path.join(__dirname,'../dist/index.html'),{hash:'monitor'});
+    else await panel.loadURL('http://localhost:5173/#monitor');
+  });
   ipcMain.handle('analytics:read', () => ({
     ...analytics.snapshot(), warning:analytics.warning,
-    history:analytics.history.map(({trend,...summary}) => summary)
+    history:analytics.history.map(({trend,minutes,...summary}) => summary)
   }));
   try { await settingsStore.backup(`Startup ${app.getVersion()}`); } catch { diagnosticLog("Startup backup failed; settings file may need recovery."); }
   await spotify.load();

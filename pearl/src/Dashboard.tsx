@@ -1,10 +1,11 @@
+import { Widgets, Heat } from './Insights';
 import { useEffect, useState } from 'react';
 import type { Summary } from '../electron/analytics';
 import './dashboard.css';
 
-type Row = Omit<Summary,'trend'>;
+type Row = Omit<Summary,'trend'|'minutes'>;
 export type Stats = {
-  current?:Summary; online:boolean; rate:number; viewers:number|null;
+  delta?:number|null; current?:Summary; online:boolean; rate:number; viewers:number|null;
   warning:string; history:Row[];
 };
 const format = (n?:number|null) => n == null ? '—' : n.toLocaleString();
@@ -62,9 +63,9 @@ export default function Dashboard() {
   return <div className="pulseBoard">
     <section className="card">
       <div className="pulseLine"><h2>Live analytics</h2><strong>{s ? (data?.online?'Tracking':'Paused')+' · '+elapsed(s.end-s.start) : 'No active session'}</strong></div>
-      <div className="pulseGrid">{cells.map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
+      {window.streamPulseCore?.monitor && <button onClick={()=>void window.streamPulseCore?.monitor?.()}>Pop out dashboard</button>}<Widgets cells={cells} data={data}/>
       <div className="pulseLine"><h3>Viewers · last 15 min</h3><small>Average coverage {elapsed(s?.coverage ?? 0)}</small></div>
-      <Trend session={s}/>
+      <Trend session={s}/><Heat data={data}/>
       <p className="muted">Totals reflect events Pearl received. Viewer counts expire after 60 seconds. The average excludes missing time.</p>
       {data?.warning && <p role="alert">{data.warning}</p>}
     </section>

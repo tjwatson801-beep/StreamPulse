@@ -1,3 +1,4 @@
+import { Bookmarks } from './Insights';
 import { useEffect, useRef, useState } from 'react';
 import MomentWorkflow, {MontageCut,SearchMoment} from './MomentWorkflow';
 
@@ -80,6 +81,7 @@ export default function GoldenMoments() {
   const previewStyle = framing === 'original' ? {width: '100%', maxHeight: 420} : {width: 236, height: 420, objectFit: framing === 'crop' ? 'cover' as const : 'contain' as const};
   return <>
     <header><div><small>RECORDING TO CLIP</small><h1>Golden Moments</h1><p>Find a moment, trim it, and export a shareable MP4.</p></div></header>
+    <Bookmarks duration={recording?.duration} seek={seek}/>
     <section className="card form">
       <p role="status">{toolsStatus}</p>
       <div className="row"><button disabled={busy} onClick={() => action(async () => { const item = await api!.import(); if (item) {setRecording(item); setCuts([]); setMomentFilter("all"); setHighlights([]); setReviewedMoment(null); setCaptions([]); setCameraFocus(false); setStart(0); setEnd(Math.min(30, item.duration)); playingClip.current = false;} })}>Import recording</button><details><summary>Advanced tools</summary><button disabled={busy} onClick={() => action(async () => { const folder = await api!.tools(); if (folder) {setToolsStatus('Video tools ready'); setMessage('Video tools folder saved for future sessions.');} })}>Choose video tools folder</button></details></div>

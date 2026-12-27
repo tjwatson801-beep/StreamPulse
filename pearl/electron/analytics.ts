@@ -1,5 +1,6 @@
 import type { LiveEvent } from './providers/LiveProvider';
 
+import { change, mark, record, Marker, Minute } from './intelligence';
 export type Signal = { viewers: number } | { share: true };
 export function roomSignal(kind: string, data: any): Signal | undefined {
   if (kind === 'share') return { share: true };
@@ -12,7 +13,7 @@ export function roomSignal(kind: string, data: any): Signal | undefined {
 const fresh = 60000;
 function session(start: number) {
   return { start, end:start, chats:0, chatters:0, likes:0, follows:0, gifts:0, shares:0,
-    peak:null as number|null, area:0, coverage:0, trend:[] as {at:number,value:number}[] };
+    minutes:[] as Minute[], markers:[] as Marker[], peak:null as number|null, area:0, coverage:0, trend:[] as {at:number,value:number}[] };
 }
 export type Summary = ReturnType<typeof session>;
 export class Analytics {
@@ -58,8 +59,11 @@ export class Analytics {
   signal(input:Signal, now = Date.now()) {
     const s = this.current;
     if (!s || !this.online) return;
-    if ('share' in input) { s.shares++; return; }
+    if ('share' in input) { s.shares++; record(s,now,'shares'); return; }
     this.advance(now);
+    const delta = change(s,now,input.viewers);
+    if(delta !== null && delta>=10 && delta >= (input.viewers-delta)*0.5)
+      mark(s,now,'Viewer surge · +'+delta+' in about a minute');
     this.sample = {at:now,value:input.viewers};
     s.peak = Math.max(s.peak ?? 0,input.viewers);
     const last = s.trend[s.trend.length-1];
@@ -71,18 +75,18 @@ export class Analytics {
     const s = this.current;
     if (!s || !this.online) return;
     if (e.type === 'Chat') {
-      s.chats++;
+      s.chats++; record(s,now,'chat');
       const user = e.user.trim().toLowerCase().replace(/^@/,'');
       if (user) this.users.add(user);
       s.chatters = this.users.size;
       this.recent.push(now);
       this.trim(now);
     }
-    if (e.type === 'Follow') s.follows++;
+    if (e.type === 'Follow') { s.follows++; record(s,now,'follows'); }
     const units = e.type === 'Like' ? e.likeCount : e.count ?? 1;
     if (!units || units < 1 || !Number.isSafeInteger(units)) return;
-    if (e.type === 'Like') s.likes += units;
-    if (e.type === 'Gift' && e.comboComplete !== false) s.gifts += units;
+    if (e.type === 'Like') { s.likes += units; record(s,now,'likes',units); }
+    if (e.type === 'Gift' && e.comboComplete !== false) { s.gifts += units; record(s,now,'gifts',units); }
   }
   private trim(now:number) {
     while (this.recent.length && this.recent[0] <= now-60000) this.recent.shift();
@@ -90,7 +94,7 @@ export class Analytics {
   snapshot(now = Date.now()) {
     this.advance(now);
     this.trim(now);
-    return {current:this.current, online:this.online, rate:this.recent.length,
+    return {delta:this.current && this.sample && now-this.sample.at<fresh ? change(this.current,now,this.sample.value) : null,current:this.current, online:this.online, rate:this.recent.length,
       viewers:this.sample && now-this.sample.at < fresh ? this.sample.value : null};
   }
 }

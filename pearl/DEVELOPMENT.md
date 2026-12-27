@@ -2,23 +2,31 @@
 
 ## Resume from the right code
 
-Pearl.19 is a development build on `feature/live-analytics`. It starts at Pearl.18 commit `bfe66494996456a728bd93e7e6b9f7f8e3b01b0b` on `feature/stream-credits-manager`. The user's PC version is provisional. Check local work before switching. The root app has a separate package and source tree.
+Pearl.20 is on `feature/stream-intelligence`, based on Pearl.19 commit `92b859c561d065d737cb6e007ef266a53da06fe0` on `feature/live-analytics`. Pearl.19 started at Pearl.18 commit `bfe66494996456a728bd93e7e6b9f7f8e3b01b0b` on `feature/stream-credits-manager`. The user's PC version is provisional. Check local work before switching. The root app has a separate package and source tree.
 
 ```powershell
 git status --short --branch
 git fetch origin
 git log -1 --oneline
-git log --left-right --oneline HEAD...origin/feature/live-analytics
+git log --left-right --oneline HEAD...origin/feature/stream-intelligence
 ```
 
 If the checkout contains work you want to preserve, use a separate working folder from the repository root.
 
 ```powershell
-git worktree add -b local/pearl19-review ../Pearl19-review origin/feature/live-analytics
-Set-Location ../Pearl19-review/pearl
+git worktree add -b local/pearl20-review ../Pearl20-review origin/feature/stream-intelligence
+Set-Location ../Pearl20-review/pearl
 ```
 
 Use the [README](README.md) build steps starting with npm ci. Keep main and the preview release branch unchanged until approved. Review the repository's pearl-preview workflow before promoting changes because it can publish updates. Do not commit profiles, tokens, logs, personal media, generated builds or node_modules.
+
+## Pearl.20 changes
+
+- `electron/intelligence.ts` records up to 240 active minute buckets per session. The dashboard shows the latest hour, filling empty minutes with zero observed interactions. The viewer delta uses a sample 60–80 seconds old.
+- Starting in the second session minute, a metric crossing three times the previous minute triggers a bookmark if it also reaches its floor. Floors are 10 messages, 100 likes or 5 gift units, follows or shares. A missing prior minute counts as zero. Viewer increases of at least 10 and 50% qualify separately. One marker per 60 seconds, most recent 120 per session. These are heuristics and need real-stream tuning.
+- Markers use wall-clock milliseconds and live in the existing analytics archive. Older sessions have no marker or minute arrays. The renderer handles missing fields. History IPC omits trend and minute arrays. Golden Moments uses a manual offset because recording start is unknown. Gaps or edited footage can change alignment.
+- `src/Insights.tsx` handles widgets, visual goal alerts, heatmap, peak comparison and bookmark review. Layout and thresholds use localStorage key `pearl.dashboard.20`. `electron/monitor.ts` exposes only analytics reads. The monitor route skips App to prevent duplicate sound, TTS or reactions.
+- Before release, check the second window on a real Windows dual-monitor setup, verify changes sync, close and reopen it, compare a real replay with bookmarks and test positive and negative offsets. Confirm updates still work without publishing this branch.
 
 ## Implementation map
 
@@ -31,17 +39,17 @@ Use the [README](README.md) build steps starting with npm ci. Keep main and the 
 
 ## Checks and remaining work
 
-Production Vite and Electron TypeScript compilation and renderer type checking passed on Linux with Node 24 and npm ci --ignore-scripts. These nine Node checks passed after building. The reconnect and updater test harnesses now include analytics.
+Production Vite and Electron TypeScript compilation and renderer type checking passed on Linux with Node 24 and npm ci --ignore-scripts. These ten Node checks passed after building. The reconnect and updater test harnesses now include analytics.
 
 ```powershell
-$checks = 'analytics','reconnect','updater','credits-manager','direct-tiktok','tikfinity','likes','gift-completion','tts-filters'
+$checks = 'analytics','intelligence','reconnect','updater','credits-manager','direct-tiktok','tikfinity','likes','gift-completion','tts-filters'
 foreach ($check in $checks) {
   node "tests/$check.cjs"
   if ($LASTEXITCODE -ne 0) { throw "$check failed" }
 }
 ```
 
-A local Chromium smoke test with simulated IPC verified rendering at 940, 1180 and 1600 px, dashboard width and expandable history. It used a temporary harness. No installer was published. Full Electron, Windows installer and real broadcast tests are pending.
+A local Chromium smoke test with simulated IPC verified rendering at 940, 1180 and 1600 px, dashboard width expandable history, drag order, hidden widget persistence, milestones, bookmark listing and a 420 px monitor route. It used a temporary harness. No installer was published. Full Electron, Windows installer and real broadcast tests are pending.
 
 1. On Windows, check Quick test before and during a session. Confirm activity, sound and overlays still work without changing analytics.
 2. Compare concurrent viewers with LIVE Studio at multiple points on both sources. Verify a reported zero, 60-second expiry, peak retention, shares and combo completion. Check whether providers replay shares.

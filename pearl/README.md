@@ -2,7 +2,17 @@
 
 This folder builds the Pearl desktop app. The repository root also contains an independent StreamPulse Core project. Run Pearl commands inside `pearl/`. Check [package.json](package.json) for the version and [DEVELOPMENT.md](DEVELOPMENT.md) for the latest handoff, tests and release precautions.
 
-## Pearl.19 · Live analytics preview
+## Pearl.20 · Stream intelligence
+
+On **Live**, choose **Customize widgets and goals**. Drag the statistic cards or use the arrows, toggle visibility and choose Widen or Compact. Reset dashboard restores the default layout and goals. Preferences are saved locally and shared across the dashboard windows.
+
+**Pop out dashboard** opens a second window you can move to another display. Closing it leaves collection running. The second window uses a read-only analytics bridge. Goal alerts appear on the dashboards for peak viewers, likes and follows. Set a threshold to zero to disable it. These are visual alerts only.
+
+The viewer change compares the current reading to a sample about a minute ago. A missing comparison stays blank. The heatmap shows up to 60 minutes of observed interactions. Dark tiles may also mean a connection gap. Likes can dominate the count. Peak comparison uses the previous saved session, which may be a different account.
+
+**Golden Moments → Automatic LIVE bookmarks** lists detected spikes by session. Open it again or choose Refresh bookmarks for new activity. Import the matching recording and enter the offset before jumping to a marker. For example, enter 90 if Pearl connected 90 seconds after recording started, or -30 if recording started 30 seconds after Pearl connected. Jump moves the preview playhead only. Review the lead-in before setting clip boundaries. No video is recorded or exported automatically.
+
+## Live analytics
 
 Open **Live**, choose your connection in Settings and click **Connect LIVE**. Keep TikFinity Desktop connected to the intended account when using TikFinity. Direct TikTok is experimental. A connected provider starts tracking. The dashboard refreshes every second and collection continues on other pages.
 
@@ -32,6 +42,7 @@ npx.cmd electron scripts/render-pearl-icon.cjs
 npm.cmd run build
 npx.cmd tsc --noEmit
 node tests/analytics.cjs
+node tests/intelligence.cjs
 npm.cmd run dev
 ```
 

@@ -8,3 +8,14 @@
 .pulseBoard summary {cursor:pointer;font-weight:600}
 .pulseRecord {border-top:1px solid #35435d;margin-top:14px;padding-top:12px;line-height:1.6}
 @media(max-width:1080px){.pulseGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pulseBoard .pulseLine {margin-bottom:10px}
+.pulseEdit {margin:14px 0}
+.pulseEdit label {display:flex;align-items:center;gap:8px}
+.pulseEdit input[type=checkbox] {width:auto}
+.pulseEdit input[type=number] {width:100px}
+.pulseGrid>div {cursor:grab}
+.pulseGoals:not(:empty) {padding:12px;border-radius:10px;background:#443621;color:#ffdc98}
+.pulseHeat {border-top:1px solid #35435d;margin-top:20px;padding:12px 0}
+.pulseTiles {display:flex;gap:2px}
+.pulseTiles span {flex:1;max-width:24px;height:26px;background:#98e5cf;border-radius:3px}
+@media(max-width:640px){.pulseGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
