@@ -6,6 +6,7 @@ export type LiveEvent = {
 };
 export type ProviderStatus = "disconnected" | "connecting" | "connected" | "reconnecting" | "error";
 export interface LiveProvider {
+  analytics?: (signal: import('../analytics').Signal) => void;
   diagnostics?(): unknown;
   onRoom?(handler: (roomId: string) => void): () => void;
   connect(username: string): Promise<void>; disconnect(): Promise<void>; status(): ProviderStatus;

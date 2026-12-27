@@ -79,9 +79,10 @@ verifyWaitingForLiveUpdates().catch(error => { console.error(error); process.exi
 
 async function verifyManualDisconnectStatus() {
   const source = fs.readFileSync('electron/main.ts', 'utf8');
-  const disconnectSource = source.split(/\r?\n/).find(line => line.startsWith('async function disconnect('));
+  const disconnectSource = source.slice(source.indexOf("async function disconnect("), source.indexOf("function stopForRateLimit("));
   const messages = [];
   const context = {
+    analytics: new (require("../dist-electron/analytics").Analytics)(),
     connectRevision: 0, reconnectEnabled: true, activeUsername: 'host',
     clearReconnect() {},
     provider: { disconnect: async () => {} },

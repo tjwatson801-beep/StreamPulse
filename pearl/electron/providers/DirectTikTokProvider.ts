@@ -1,3 +1,4 @@
+import { roomSignal, Signal } from '../analytics';
 import { LiveEvent, LiveProvider, ProviderStatus } from "./LiveProvider";
 import { TikToolProvider } from "./TikToolProvider";
 import { normalizeDirectEvent } from "./directEvents";
@@ -35,6 +36,7 @@ export class DirectTikTokProvider implements LiveProvider {
   private cancelPending: (() => void) | null = null;
   private generation = 0;
   private state: ProviderStatus = "disconnected";
+  analytics?: (signal: Signal) => void;
   private events = new Set<(event: LiveEvent) => void>();
   private statuses = new Set<(status: ProviderStatus, message?: string) => void>();
   private rooms = new Set<(roomId: string) => void>();
@@ -75,10 +77,12 @@ export class DirectTikTokProvider implements LiveProvider {
     if (generation !== this.generation) { this.close(connection); return; }
     this.connection = connection;
     const current = () => generation === this.generation && this.connection === connection;
-    const eventTypes = ["chat", "gift", "like", "member", "follow", "social", "emote", "emotechat", "barrage", "superFanJoin", "roomUser"];
+    const eventTypes = ["chat", "gift", "like", "member", "follow", "social", "emote", "emotechat", "barrage", "superFanJoin", "roomUser", "share"];
     for (const kind of eventTypes) connection.on(kind, raw => {
       if (!current() || this.state !== "connected") return;
       this.counts[kind] = (this.counts[kind] || 0) + 1; this.lastReceivedAt = new Date().toISOString();
+      const signal = roomSignal(kind, raw);
+      if (signal) this.analytics?.(signal);
       try { const event = normalizeDirectEvent(kind, raw); if (event) this.decoder.handle(event); }
       catch { this.log("Direct TikTok: skipped unreadable " + kind + " event."); }
     });

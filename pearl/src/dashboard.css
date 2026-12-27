@@ -1,0 +1,10 @@
+.pulseBoard {font-variant-numeric:tabular-nums}
+.pulseLine {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pulseLine h2,.pulseLine h3 {margin:0}
+.pulseLine strong,.pulseGrid div:first-child strong {color:#97ebd9}
+.pulseGrid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 22px}
+.pulseGrid div {padding:12px;background:#101829;border:1px solid #2c3952;border-radius:10px}
+.pulseGrid strong {display:block;font-size:clamp(18px,2vw,26px);margin-top:6px;overflow-wrap:anywhere}
+.pulseBoard summary {cursor:pointer;font-weight:600}
+.pulseRecord {border-top:1px solid #35435d;margin-top:14px;padding-top:12px;line-height:1.6}
+@media(max-width:1080px){.pulseGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}

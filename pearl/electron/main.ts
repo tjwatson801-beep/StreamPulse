@@ -1,3 +1,4 @@
+import { AnalyticsStore } from "./analyticsStore";
 import { SpotifyRequests } from './spotifyRequests';
 import { CreditsManager } from './creditsManager';
 import { setupVideoEngine } from './videoEngine';
@@ -50,6 +51,7 @@ async function requestClose() {
 }
 let reconnectTimer: NodeJS.Timeout | null = null;
 let reconnectAttempts = 0;
+let analytics: AnalyticsStore;
 let activeUsername = "";
 let reconnectEnabled = false;
 let autoConnectLive = false;
@@ -79,7 +81,9 @@ async function readTunnelToken() { try { const data = await fs.readFile(tunnelSe
 async function readPermanentHostname() { try { const state = JSON.parse(await fs.readFile(statePath(), "utf8")); return normalizeHostname(state?.permanentOverlayHostname || ""); } catch { return ""; } }
 async function tunnelConfig() { return { token: await readTunnelToken(), hostname: await readPermanentHostname() }; }
 function clearReconnect() { if (reconnectTimer) clearTimeout(reconnectTimer); reconnectTimer = null; }
-async function disconnect(manual = true) { if (manual) { connectRevision++; reconnectEnabled = false; activeUsername = ""; } const revision = connectRevision; clearReconnect(); const current = provider; provider = null; await current?.disconnect().catch(() => undefined); if (manual && revision === connectRevision) send("core:status", { status: "disconnected", message: "Disconnected" }); }
+async function disconnect(manual = true) {
+  if (manual) analytics?.finish(); else analytics?.pause();
+  if (manual) { connectRevision++; reconnectEnabled = false; activeUsername = ""; } const revision = connectRevision; clearReconnect(); const current = provider; provider = null; await current?.disconnect().catch(() => undefined); if (manual && revision === connectRevision) send("core:status", { status: "disconnected", message: "Disconnected" }); }
 function stopForRateLimit(message?: string) {
   // Offline and stream-end are expected while waiting for the next LIVE.
   if (autoConnectLive && /^(This TikTok account is not LIVE\.|The LIVE ended\.)/.test(message || "")) return false;
@@ -101,9 +105,11 @@ function scheduleReconnect() {
   reconnectTimer = setTimeout(() => { reconnectTimer = null; void connectProvider(activeUsername, true); }, delay);
 }
 function bind(current: LiveProvider) {
-  current.onRoom?.(roomId => { if (current !== provider) return; likesTracker.startStream(activeUsername, roomId); credits.start(activeUsername, roomId); publishLikes(); });
+  current.analytics = signal => { if (current === provider) analytics.signal(signal); };
+  current.onRoom?.(roomId => { if (current !== provider) return; analytics.start(roomId); likesTracker.startStream(activeUsername, roomId); credits.start(activeUsername, roomId); publishLikes(); });
   current.onEvent((event: LiveEvent) => {
     if (current !== provider) return;
+    analytics.event(event);
     credits.collect(event);
     if (event.type === 'Chat') spotify.collect(event.user, event.detail);
     if (event.type === "Like") { const before = likesTracker.viewerLikes(event.user); if (likesTracker.add(event)) { publishLikes(); processLibraryEvent(event, before, likesTracker.viewerLikes(event.user)); } return; }
@@ -112,7 +118,9 @@ function bind(current: LiveProvider) {
   });
   current.onStatus((status: ProviderStatus, message?: string) => {
     if (current !== provider) return;
-    if (message?.startsWith('The LIVE ended.')) credits.end();
+    if (message?.startsWith('The LIVE ended.')) { credits.end(); analytics.finish(); }
+    else if (status === 'connected') analytics.start();
+    else analytics.pause();
     if (status === 'connected') credits.start(activeUsername, '');
     if (status === "error" && stopForRateLimit(message)) return;
     send("core:status", { status, message });
@@ -158,6 +166,12 @@ async function createWindow() {
 
 app.whenReady().then(async () => {
   if (!primaryInstance) return;
+  analytics = new AnalyticsStore(app.getPath('userData'));
+  setInterval(() => { if (analytics.current) analytics.save(); }, 30000).unref();
+  ipcMain.handle('analytics:read', () => ({
+    ...analytics.snapshot(), warning:analytics.warning,
+    history:analytics.history.map(({trend,...summary}) => summary)
+  }));
   try { await settingsStore.backup(`Startup ${app.getVersion()}`); } catch { diagnosticLog("Startup backup failed; settings file may need recovery."); }
   await spotify.load();
   spotify.register();

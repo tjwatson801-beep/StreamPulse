@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 contextBridge.exposeInMainWorld("streamPulseCore", {
+  analytics: () => ipcRenderer.invoke('analytics:read'),
   credits: { export: (html: string) => ipcRenderer.invoke('credits:export', html), load: () => ipcRenderer.invoke('credits:load'), edit: (args: unknown) => ipcRenderer.invoke('credits:edit', args), start: () => ipcRenderer.invoke('credits:start'), end: () => ipcRenderer.invoke('credits:end'), onChange: (handler: (state: any) => void) => { const listener = (_: unknown, state: any) => handler(state); ipcRenderer.on('credits:changed', listener); return () => ipcRenderer.removeListener('credits:changed', listener); } },
   spotify: {
     status: () => ipcRenderer.invoke("spotify:status"),

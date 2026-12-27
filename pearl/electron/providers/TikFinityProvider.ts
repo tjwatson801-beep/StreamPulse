@@ -1,3 +1,4 @@
+import { roomSignal, Signal } from '../analytics';
 import WebSocket from "ws";
 import { LiveEvent, LiveProvider, ProviderStatus } from "./LiveProvider";
 import { TikToolProvider } from "./TikToolProvider";
@@ -9,6 +10,7 @@ export class TikFinityProvider implements LiveProvider {
   private decoder: TikToolProvider;
   private currentStatus: ProviderStatus = "disconnected";
   private statuses = new Set<(status: ProviderStatus, message?: string) => void>();
+  analytics?: (signal: Signal) => void;
   private events = new Set<(event: LiveEvent) => void>();
   private rooms = new Set<(roomId: string) => void>();
   private idleTimer: NodeJS.Timeout | null = null;
@@ -86,6 +88,8 @@ export class TikFinityProvider implements LiveProvider {
       this.liveConfirmed = false;
       this.setStatus("connecting", "The LIVE ended. Connect TikFinity to your next LIVE; StreamPulse will keep listening.");
     }
+    const signal = roomSignal(kind, data);
+    if (signal) this.analytics?.(signal);
     this.decoder.handle({ ...payload, data: { ...data, user: { ...data, ...(data.user || {}) } } });
   }
   async disconnect() {

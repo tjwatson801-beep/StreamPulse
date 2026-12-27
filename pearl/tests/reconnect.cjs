@@ -9,6 +9,7 @@ function setup() {
   let onStatus;
   const current = { onEvent() {}, onStatus(handler) { onStatus = handler; } };
   const context = vm.createContext({
+    analytics: new (require("../dist-electron/analytics").Analytics)(),
     autoConnectLive: false, credits: { start() {}, end() {}, collect() {} }, provider: current, reconnectEnabled: true, closing: false, reconnectTimer: null,
     reconnectAttempts: 0, activeUsername: 'tester', activeProviderKind: 'tikfinity', connectRevision: 0,
     send: (_, message) => messages.push(message), diagnosticLog() {},
