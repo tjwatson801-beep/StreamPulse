@@ -1,15 +1,15 @@
 import {useState,useEffect} from 'react';
 import type {Stats} from './Dashboard';
 
-const key='pearl.dashboard.21';
+const key='pearl.dashboard.22';
 const names=['My layout','Gaming','Chatting','Events'];
-type Layout={order:string[],hidden:string[],large?:string[],wide:string[],goals:number[]};
+type Layout={locked?:boolean,opacity?:Record<string,number>,order:string[],hidden:string[],large?:string[],wide:string[],goals:number[]};
 const initial:Layout={order:[],hidden:[],wide:[],goals:[100,10000,25]};
 type Library={active:string;layouts:Record<string,Layout>};
 function read():Library {
   let original=initial;
   try {
-    const saved=JSON.parse(localStorage.getItem(key)||'null');
+    const saved=JSON.parse(localStorage.getItem(key)||localStorage.getItem('pearl.dashboard.21')||'null');
     if(saved && names.includes(saved.active) && names.every(n=>saved.layouts?.[n]))return saved;
     original=JSON.parse(localStorage.getItem('pearl.dashboard.20')||'null') ?? initial;
   } catch { /* use defaults */ }
@@ -49,7 +49,7 @@ export function Widgets({cells,data}:{cells:string[][];data?:Stats}) {
   const values=new Map(cells.map(([k,v])=>[k,v]));
   const order=Array.from(new Set([...layout.order,...values.keys()])).filter(k=>values.has(k));
   function move(id:string,target:number){
-    if(!order.includes(id)||target<0||target>=order.length)return;
+    if(layout.locked||!order.includes(id)||target<0||target>=order.length)return;
     const next=order.filter(x=>x!==id);
     next.splice(target,0,id);
     save({order:next});
@@ -61,16 +61,25 @@ export function Widgets({cells,data}:{cells:string[][];data?:Stats}) {
   const spike=latest && data?.online && Date.now()-latest.at<60000
     ? signals[latest.reason.split(' ')[0]] : undefined;
   return <>
-    <label className="layoutChoice">Layout
+    <div className="layoutChoice"><label>Layout
       <select value={active} onChange={e=>persist({...library,active:e.target.value})}>
         {names.map(name=><option key={name}>{name}</option>)}
       </select>
     </label>
+    <label><input type="checkbox" checked={!!layout.locked} onChange={()=>save({locked:!layout.locked})}/> Lock layout
+    </label></div>
     <details className="pulseEdit"><summary>Customize widgets and goals</summary>
       <p>Changes save to the selected layout. Drag cards to reorder or use the arrows. Set a goal to zero to disable its alert.</p>
       <div className="row">{goals.map((name,i)=><label key={name}>{name}<input type="number" min="0" value={layout.goals[i]} onChange={e=>save({goals:layout.goals.map((n,j)=>i===j?Math.max(0,Math.floor(Number(e.target.value))):n)})}/></label>)}</div>
+      <fieldset className="tileOptions" disabled={layout.locked}>
       {order.map((id,i)=><div key={id} className="pulseLine">
         <label><input type="checkbox" checked={!layout.hidden.includes(id)} onChange={()=>save({hidden:toggle(layout.hidden,id)})}/> {id}</label>
+        <label className="tileAlpha">Opacity
+          <input type="range" min="30" max="100" step="5" aria-label={id+' opacity'}
+            value={layout.opacity?.[id]??100}
+            onChange={e=>save({opacity:{...layout.opacity,[id]:Number(e.target.value)}})}/>
+          <output>{layout.opacity?.[id]??100}%</output>
+        </label>
         <span><select aria-label={id+' size'} value={layout.large?.includes(id)?'large':layout.wide.includes(id)?'wide':'standard'}
           onChange={e=>resize(id,e.target.value)}>
           <option value="standard">Standard</option><option value="wide">Wide</option><option value="large">Large</option>
@@ -78,12 +87,13 @@ export function Widgets({cells,data}:{cells:string[][];data?:Stats}) {
         <button disabled={!i} aria-label={'Move '+id+' earlier'} onClick={()=>move(id,i-1)}>↑</button>
         <button disabled={i===order.length-1} aria-label={'Move '+id+' later'} onClick={()=>move(id,i+1)}>↓</button></span>
       </div>)}
-      <button onClick={()=>save({...initial,large:[]})}>Reset selected layout</button>
+      <button onClick={()=>save({...initial,large:[],opacity:{}})}>Reset selected layout</button>
+      </fieldset>
     </details>
     <div role="status" className="pulseGoals">{met.length?'Goal reached · '+met.join('  /  '):''}</div>
     {spike && <div role="status" className="spikeNotice">↑ {latest?.reason}</div>}
     <div className="pulseGrid">{order.filter(id=>!layout.hidden.includes(id)).map(id=>
-      <div key={id} draggable onDragStart={e=>e.dataTransfer.setData('text/plain',id)} onDragOver={e=>e.preventDefault()}
+      <div key={id} draggable={!layout.locked} style={{opacity:(layout.opacity?.[id]??100)/100}} onDragStart={e=>e.dataTransfer.setData('text/plain',id)} onDragOver={e=>e.preventDefault()}
         onDrop={e=>{e.preventDefault();move(e.dataTransfer.getData('text/plain'),order.indexOf(id));}}
         className={[layout.large?.includes(id)?'tileLarge':layout.wide.includes(id)?'tileWide':'',
           spike===id?'tileSpike':'',met.some(m=>m.startsWith(id+' ·'))?'tileGoal':''].join(' ')}>

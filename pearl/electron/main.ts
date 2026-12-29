@@ -1,4 +1,4 @@
-import { registerAppearance } from './monitorWindow';
+import { registerAppearance,monitorBounds,rememberMonitor } from './monitorWindow';
 import { AnalyticsStore } from "./analyticsStore";
 import { SpotifyRequests } from './spotifyRequests';
 import { CreditsManager } from './creditsManager';
@@ -170,13 +170,16 @@ app.whenReady().then(async () => {
   analytics = new AnalyticsStore(app.getPath('userData'));
   setInterval(() => { if (analytics.current) analytics.save(); }, 30000).unref();
   let monitor: BrowserWindow | undefined;
-  registerAppearance(()=>monitor);
+  const recoverMonitor=registerAppearance(()=>monitor);
   ipcMain.handle('analytics:monitor', async () => {
-    if (monitor && !monitor.isDestroyed()) { monitor.show(); monitor.focus(); return; }
-    const panel = monitor = new BrowserWindow({width:720,height:820,minWidth:340,minHeight:420,
+    if (monitor && !monitor.isDestroyed()) { recoverMonitor(); monitor.show(); monitor.focus(); return; }
+    const panel = monitor = new BrowserWindow({...monitorBounds(),frame:false,backgroundColor:"#101827",minWidth:340,minHeight:420,
       title:'Pearl · Live analytics',autoHideMenuBar:true,
-      webPreferences:{preload:path.join(__dirname,'monitor.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}});
-    panel.on('closed',()=>{monitor=undefined;});
+      webPreferences:{preload:path.join(__dirname,'monitor.js'),sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false}});
+    rememberMonitor(panel);
+    panel.on('closed',()=>{recoverMonitor();monitor=undefined;});
+    panel.webContents.on('did-start-loading',recoverMonitor);
+    panel.webContents.on('render-process-gone',recoverMonitor);
     panel.webContents.setWindowOpenHandler(()=>({action:'deny'}));
     panel.webContents.on('will-navigate',event=>event.preventDefault());
     if(app.isPackaged) await panel.loadFile(path.join(__dirname,'../dist/index.html'),{hash:'monitor'});

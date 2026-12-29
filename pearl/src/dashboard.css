@@ -48,3 +48,28 @@
   .pulseEdit .row {display:grid;grid-template-columns:1fr}
   .pulseEdit label {justify-content:space-between}
 }
+
+.monitorShell .hudTools {position:sticky;top:0;z-index:4;background:#101827}
+.hudTitle,.hudOptions,.layoutChoice label {display:flex;align-items:center;gap:6px}
+.hudTitle {app-region:drag;padding:5px 0 8px;color:#a6aef5;font-size:13px}
+.hudTitle strong {flex:1;padding-left:6px}
+.hudTitle button,.hudReveal {app-region:no-drag;min-height:28px;padding:3px 10px}
+.hudTitle button:last-child:hover {background:#89354d}
+.hudOptions {flex-wrap:wrap;margin-bottom:8px}
+.hudOptions button {flex:1;white-space:nowrap;padding:5px 7px;font-size:12px}
+.hudOptions button[aria-pressed=true] {background:#a6aef5;color:#101827}
+.hudTools small {display:block;padding:4px 0 8px;color:#97ebd9}
+.hudReveal {position:absolute;right:0;top:0;opacity:.35}
+.hudReveal:hover,.hudReveal:focus {opacity:1}
+.layoutChoice input[type=checkbox] {width:auto}
+.tileOptions {min-width:0;padding:0;border:0;margin:14px 0}
+.tileOptions:disabled {opacity:.55}
+.tileOptions .tileAlpha {font-size:12px;gap:5px}
+.tileAlpha input[type=range] {padding:0;width:90px;accent-color:#a6aef5}
+.tileAlpha output {min-width:36px}
+.pulseGrid>div[draggable=false] {cursor:default}
+@media(max-height:560px){.monitorShell .hudTools {position:relative}}
+
+.hudTools .passStatus {padding-right:48px}
+.monitorShell .hudTitle {-webkit-app-region:drag}
+.monitorShell .hudTitle button {-webkit-app-region:no-drag}
