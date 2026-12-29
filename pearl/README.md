@@ -2,7 +2,40 @@
 
 This folder builds the Pearl desktop app. The repository root also contains an independent StreamPulse Core project. Run Pearl commands inside `pearl/`. Check [package.json](package.json) for the version and [DEVELOPMENT.md](DEVELOPMENT.md) for the analytics implementation history.
 
-## Pearl.21 release handoff
+## Pearl.22 HUD handoff
+
+### Current version and branch
+
+**0.1.0-pearl.22** is a local Windows build on `feature/pearl22-hud`, based on main `4f52d6b`. Continue from the Pearl.22 worktree. This change has not been pushed, merged or published. The last published update is Pearl.21. Its handoff below is historical.
+
+### Changes and features
+
+Open **Live → Pop out dashboard**. Existing pin, opacity, compact mode, layouts and tile sizes remain available.
+
+- **Click-through** passes mouse input to the app underneath. Press **Ctrl+Shift+F10** or choose **Pop out dashboard** again from the main Live page to restore input. The shortcut is reserved only while click-through is active. A new window always starts interactive.
+- **Lock layout** protects the selected layout in both windows. It disables dragging, reordering, resizing, visibility, opacity and reset. Goals remain editable. You can switch layouts without unlocking them.
+- **Tile opacity** under **Customize widgets and goals** ranges from 30% to 100% for each tile. It combines with window opacity and idle fade. Low settings can make text hard to read.
+- **Borderless** hides the draggable title and HUD controls. Select the dots at top right or press Escape while focused to reveal them. Drag the Pearl title to move the window. Hide controls returns to borderless view.
+- **Remember position** saves the last normal bounds in `monitor-position.json` inside the local profile. On reopen Pearl fits the window to an available display. Expanding a reopened compact window defaults to 720 logical pixels.
+- **Auto fade** fades to half the chosen window opacity after eight seconds without monitor activity. Mouse movement, input or focus restores normal opacity. Mouse moves forwarded during click-through may wake the HUD.
+
+### Bugs discovered and safeguards
+
+The frameless HUD needs recovery even with mouse input disabled. A conflicting Windows shortcut blocks click-through and shows a warning. Closing or reloading the monitor releases its shortcut. Monitor controls stay available during analytics errors. Positions outside the available work area are clamped. The .22 keys `pearl.monitor.22` and `pearl.dashboard.22` read existing .21 preferences, leaving older data intact. No settings or credential migration is required.
+
+### Test results and known issues
+
+Windows x64 build, renderer type check, ten Node checks and three Electron checks passed. Packaged runtime, Credits UI and isolated monitor UI passed. The simulated HUD test covers pinning, compact mode, migration, resizing, signals, per-layout lock, tile opacity, borderless restore, idle fade and wake, shortcut conflict, pass-through toggling, recovery and bounds. It does not verify delivery of a physical mouse click to a game or a real broadcast.
+
+Unsigned installer in `release-pearl8/Pearl-Preview-Setup-0.1.0-pearl.22.exe`. Installer and update manifest validated. SHA-256 `8bfd6ce067226c898f94de460a1e5ffe53e22d64d84def2bff3451f8b8685242`.
+
+### Outstanding work and recommendations
+
+Test over a real game in windowed and exclusive fullscreen, check the shortcut alongside streaming hotkeys and verify DPI changes and physical monitor removal. Test low-opacity text against bright footage. Confirm the .21 upgrade and saved layout with the intended profile after backing it up. Keep generated builds, test data and credentials out of Git. Update both handoff files after testing or release.
+
+**Next chat** — Continue from feature/pearl22-hud using the latest local README and DEVELOPMENT notes. Check Git status and release state before making changes. Preserve Pearl.21 behavior and unrelated work. Obtain approval before publishing or changing main.
+
+## Historical Pearl.21 release handoff
 
 ### Current version and branch
 
@@ -71,7 +104,7 @@ Windows x64, Node 24.22.1. Production build and renderer type check passed. All 
 - Use the Pearl in-app updater for approved releases to avoid keeping separate installer downloads. The updater may still use temporary space. Do not publish, change the shared feed, or merge into main without explicit approval. The legacy workflow on the earlier branch targets `feature/stream-credits-manager` and the publisher has older release notes. Review both before any release.
 - For the next PC or phone session, update this section with the branch, baseline, decisions, files changed, checks and failures, remaining questions and release status. Keep proposed features separate from completed work.
 
-### Paste into the next chat
+### Historical Pearl.21 prompt
 
 > Continue Pearl development in tjwatson801-beep/StreamPulse. Read pearl/README.md on main first, then pearl/DEVELOPMENT.md for background. Confirm the latest version, branch and release status. Preserve local work, settings and credentials. Work in pearl/ and keep Core separate. Update the README handoff before finishing. Ask before publishing a future version or changing main.
 
