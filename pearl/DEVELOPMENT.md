@@ -1,8 +1,39 @@
-# Current handoff
+# Pearl development
+
+## Pearl.21 release handoff
+
+### Current version and branch
+
+- **0.1.0-pearl.21** is published as a [Windows prerelease](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-pearl.21). The public Pearl updater manifest was verified at .21 after publication. In Pearl use **Settings → Check for updates → Download → Install and restart**.
+- Resume development on **main**. Release source [bfc54e0](https://github.com/tjwatson801-beep/StreamPulse/commit/bfc54e09412bb3a05c5d0a8b719c83ad68167160) merged `feature/pearl21-dashboard`. The merge carried only Pearl files. The branch contains the tested Pearl.20 baseline plus .21 changes. Older Core changes stayed separate. Read the latest main copy of both handoff files before starting.
+- The installer, blockmap and manifest were verified on both the version release and the shared update channel. The previous .20 manifest was retained for rollback. Publishing is complete. Installation on the streamer's machine is unconfirmed.
+
+### Changes and features
+
+The pop-out now supports always-on-top, whole-window opacity from 40% to 100%, and a compact two-column view. Standard, Wide and Large tile sizes work with the existing drag and arrow controls. My layout imports .20 preferences. Gaming, Chatting and Events are independent editable presets. Gold identifies reached goals and teal highlights the latest spike for up to a minute. Window preferences stay local to the monitor. Both dashboard windows share the selected layout.
+
+### Bugs discovered and fixes
+
+- During rapid changes, a later control could overwrite an earlier pin or compact selection. Functional React state updates now apply each change to the latest preferences. The Windows regression test exercises the sequence and reopens the window.
+- The first monitor test resolved the built page relative to the tests folder and exited when its last window closed. The harness now uses an absolute path and keeps Electron running between windows. These were test harness issues.
+- The prior Credits UI check could skip saving a screenshot when its output directory was missing. Create the local work folder before running it. The .21 run completed without that warning.
+
+### Test results and known issues
+
+Production build, TypeScript, ten Node regressions, packaged runtime, Credits UI and monitor UI passed on Windows x64. The monitor used a temporary profile and simulated analytics. The preview is unsigned. The opacity slider dims text as well as the background. Compact mode restores width within a window, but position and previous width are not retained across launches. Spike detection depends on provider events and heuristic thresholds.
+
+### Outstanding work and recommendations
+
+1. Confirm an in-app upgrade from .20, existing credentials, tile order and goals on the PC. Close Pearl and back up the active profile before testing. Never upload the profile.
+2. Check pinning, minimize/restore, compact mode and layout synchronization across two physical displays at different scaling levels. Check legibility over gameplay.
+3. Compare both LIVE providers against LIVE Studio. Check reconnects, replayed shares, real engagement spikes, bookmark offsets and long-session performance.
+4. Before another release, review the publisher's older branch assumptions and hard-coded release notes. Keep generated assets out of Git. Record the next handoff in both documents, with confirmed results separate from proposals.
+
+## Earlier implementation notes
 
 Read [README.md](README.md) first for Pearl.21 and subsequent releases. The Pearl.20 notes below are historical.
 
-# Pearl development handoff · 2026-12-27
+# Historical Pearl.20 development handoff · 2026-12-27
 
 ## Resume from the right code
 

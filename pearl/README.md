@@ -2,6 +2,35 @@
 
 This folder builds the Pearl desktop app. The repository root also contains an independent StreamPulse Core project. Run Pearl commands inside `pearl/`. Check [package.json](package.json) for the version and [DEVELOPMENT.md](DEVELOPMENT.md) for the analytics implementation history.
 
+## Pearl.21 release handoff
+
+### Current version and branch
+
+- **0.1.0-pearl.21** is published as a [Windows prerelease](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-pearl.21). The public Pearl updater manifest was verified at .21 after publication. In Pearl use **Settings → Check for updates → Download → Install and restart**.
+- Resume development on **main**. Release source [bfc54e0](https://github.com/tjwatson801-beep/StreamPulse/commit/bfc54e09412bb3a05c5d0a8b719c83ad68167160) merged `feature/pearl21-dashboard`. The merge carried only Pearl files. The branch contains the tested Pearl.20 baseline plus .21 changes. Older Core changes stayed separate. Read the latest main copy of both handoff files before starting.
+- The installer, blockmap and manifest were verified on both the version release and the shared update channel. The previous .20 manifest was retained for rollback. Publishing is complete. Installation on the streamer's machine is unconfirmed.
+
+### Changes and features
+
+The pop-out now supports always-on-top, whole-window opacity from 40% to 100%, and a compact two-column view. Standard, Wide and Large tile sizes work with the existing drag and arrow controls. My layout imports .20 preferences. Gaming, Chatting and Events are independent editable presets. Gold identifies reached goals and teal highlights the latest spike for up to a minute. Window preferences stay local to the monitor. Both dashboard windows share the selected layout.
+
+### Bugs discovered and fixes
+
+- During rapid changes, a later control could overwrite an earlier pin or compact selection. Functional React state updates now apply each change to the latest preferences. The Windows regression test exercises the sequence and reopens the window.
+- The first monitor test resolved the built page relative to the tests folder and exited when its last window closed. The harness now uses an absolute path and keeps Electron running between windows. These were test harness issues.
+- The prior Credits UI check could skip saving a screenshot when its output directory was missing. Create the local work folder before running it. The .21 run completed without that warning.
+
+### Test results and known issues
+
+Production build, TypeScript, ten Node regressions, packaged runtime, Credits UI and monitor UI passed on Windows x64. The monitor used a temporary profile and simulated analytics. The preview is unsigned. The opacity slider dims text as well as the background. Compact mode restores width within a window, but position and previous width are not retained across launches. Spike detection depends on provider events and heuristic thresholds.
+
+### Outstanding work and recommendations
+
+1. Confirm an in-app upgrade from .20, existing credentials, tile order and goals on the PC. Close Pearl and back up the active profile before testing. Never upload the profile.
+2. Check pinning, minimize/restore, compact mode and layout synchronization across two physical displays at different scaling levels. Check legibility over gameplay.
+3. Compare both LIVE providers against LIVE Studio. Check reconnects, replayed shares, real engagement spikes, bookmark offsets and long-session performance.
+4. Before another release, review the publisher's older branch assumptions and hard-coded release notes. Keep generated assets out of Git. Record the next handoff in both documents, with confirmed results separate from proposals.
+
 ## Pearl.21 · PC and phone handoff
 
 **Start here.** Read this file on the feature branch before planning or editing. The PC and phone chats may have different histories. Check the branch and package version first. If you see Pearl.20 at the top, ask for the current README or branch link. Use [DEVELOPMENT.md](DEVELOPMENT.md) for the earlier analytics design and test plan.
@@ -10,7 +39,7 @@ This folder builds the Pearl desktop app. The repository root also contains an i
 | --- | --- | --- |
 | Pearl.19 | `feature/live-analytics` at `92b859c` | Added live analytics and session history. Built on Windows. |
 | Pearl.20 | `feature/stream-intelligence` at `da79513` | Added movable tiles, pop-out, goals, heatmap and Golden Moments bookmarks. Published to the Pearl update channel. |
-| Pearl.21 | `feature/pearl21-dashboard` | Windows preview based on Pearl.20. Approved for main and the in-app channel. See the release record below. |
+| Pearl.21 | `feature/pearl21-dashboard` | Windows preview based on Pearl.20. Merged to main and published through the in-app channel. |
 
 ### What changed and how to try it
 
@@ -39,7 +68,7 @@ Windows x64, Node 24.22.1. Production build and renderer type check passed. All 
 
 - A rapid pin, compact and opacity sequence initially lost the pin choice. Functional state updates fixed it. The monitor test covers this sequence, Pearl.20 migration, saved sizes, layout switching, goal and spike cues, narrow width and reopening.
 - Next, test on two physical monitors with different Windows scaling. Check dragging and layout sync in both directions, minimizing the main app, opacity against gameplay, and following a real broadcast on both providers. Compare spikes and replay offsets against LIVE Studio. This pass used simulated activity.
-- Use the Pearl in-app updater for approved releases to avoid keeping separate installer downloads. The updater may still use temporary space. Do not publish, change the shared feed, or merge into main without explicit approval. The existing workflow targets `feature/stream-credits-manager` and the publisher has older release notes. Review both before any release.
+- Use the Pearl in-app updater for approved releases to avoid keeping separate installer downloads. The updater may still use temporary space. Do not publish, change the shared feed, or merge into main without explicit approval. The legacy workflow on the earlier branch targets `feature/stream-credits-manager` and the publisher has older release notes. Review both before any release.
 - For the next PC or phone session, update this section with the branch, baseline, decisions, files changed, checks and failures, remaining questions and release status. Keep proposed features separate from completed work.
 
 ### Paste into the next chat
