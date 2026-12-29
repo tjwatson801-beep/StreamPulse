@@ -1,0 +1,50 @@
+.pulseBoard {font-variant-numeric:tabular-nums}
+.pulseLine {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pulseLine h2,.pulseLine h3 {margin:0}
+.pulseLine strong,.pulseGrid div:first-child strong {color:#97ebd9}
+.pulseGrid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 22px}
+.pulseGrid div {padding:12px;background:#101829;border:1px solid #2c3952;border-radius:10px}
+.pulseGrid strong {display:block;font-size:clamp(18px,2vw,26px);margin-top:6px;overflow-wrap:anywhere}
+.pulseBoard summary {cursor:pointer;font-weight:600}
+.pulseRecord {border-top:1px solid #35435d;margin-top:14px;padding-top:12px;line-height:1.6}
+@media(max-width:1080px){.pulseGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pulseBoard .pulseLine {margin-bottom:10px}
+.pulseEdit {margin:14px 0}
+.pulseEdit label {display:flex;align-items:center;gap:8px}
+.pulseEdit input[type=checkbox] {width:auto}
+.pulseEdit input[type=number] {width:100px}
+.pulseGrid>div {cursor:grab}
+.pulseGoals:not(:empty) {padding:12px;border-radius:10px;background:#443621;color:#ffdc98}
+.pulseHeat {border-top:1px solid #35435d;margin-top:20px;padding:12px 0}
+.pulseTiles {display:flex;gap:2px}
+.pulseTiles span {flex:1;max-width:24px;height:26px;background:#98e5cf;border-radius:3px}
+@media(max-width:640px){.pulseGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.monitorShell {padding:14px;max-width:none}
+.monitorBar,.layoutChoice,.monitorBar label,.pulseEdit .pulseLine span {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.monitorBar {margin-bottom:12px}
+.monitorBar label {font-size:13px;flex:1;min-width:190px}
+.monitorBar input[type=range] {width:90px;flex:1;accent-color:#97ebd9;padding:0}
+.monitorBar button[aria-pressed=true] {background:#97ebd9;color:#101827}
+.layoutChoice {margin:12px 0;font-size:13px;color:#ccd4ef}
+.pulseBoard .layoutChoice select,.pulseEdit select {width:auto;max-width:100%;padding:6px 10px}
+.pulseEdit .row {flex-wrap:wrap}
+.pulseGrid .tileWide,.pulseGrid .tileLarge {grid-column:span 2}
+.pulseGrid .tileLarge {grid-row:span 2;display:flex;flex-direction:column;justify-content:center;min-height:132px}
+.pulseGrid .tileLarge strong {font-size:34px}
+.pulseGrid .tileGoal {border-color:#ffd17e;background:#30281d}
+.pulseGrid .tileSpike,.spikeNotice {border-color:#59e4cc;background:#113633;color:#a7ffeb}
+.spikeNotice {padding:8px 12px;border-radius:9px;margin-top:8px}
+.monitorShell .compactBoard .card {padding:10px}
+.compactBoard .pulseGrid {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0 0}
+.compactBoard .pulseGrid>div {padding:8px}
+.compactBoard .pulseLine h2 {font-size:16px}
+.compactBoard .pulseLine strong,.compactBoard .pulseEdit {font-size:13px}
+.compactBoard .pulseGrid .tileLarge {min-height:100px}
+@media(max-width:480px){
+  .monitorShell {padding:8px}
+  .monitorShell .pulseBoard .card {padding:10px}
+  .monitorBar button {flex:1;padding:6px;font-size:12px}
+  .pulseEdit .row {display:grid;grid-template-columns:1fr}
+  .pulseEdit label {justify-content:space-between}
+}
