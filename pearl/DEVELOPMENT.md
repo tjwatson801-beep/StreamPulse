@@ -4,7 +4,7 @@
 
 ### Current version and branch
 
-**0.1.0-pearl.22** is a local Windows build on `feature/pearl22-hud`, based on main `4f52d6b`. Continue from the Pearl.22 worktree. This change has not been pushed, merged or published. The last published update is Pearl.21. Its handoff below is historical.
+**0.1.0-pearl.22** is published as a [Windows prerelease](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-pearl.22). The feature/pearl22-hud branch merged into main at 7f43201. The public in-app feed was verified at .22 and the .21 manifest retained for rollback. In Pearl choose **Settings → Check for updates → Download → Install and restart**. Installation on the streaming PC is unconfirmed.
 
 ### Changes and features
 
@@ -31,7 +31,7 @@ Unsigned installer in `release-pearl8/Pearl-Preview-Setup-0.1.0-pearl.22.exe`. I
 
 Test over a real game in windowed and exclusive fullscreen, check the shortcut alongside streaming hotkeys and verify DPI changes and physical monitor removal. Test low-opacity text against bright footage. Confirm the .21 upgrade and saved layout with the intended profile after backing it up. Keep generated builds, test data and credentials out of Git. Update both handoff files after testing or release.
 
-**Next chat** — Continue from feature/pearl22-hud using the latest local README and DEVELOPMENT notes. Check Git status and release state before making changes. Preserve Pearl.21 behavior and unrelated work. Obtain approval before publishing or changing main.
+**Next chat** — Continue from main in tjwatson801-beep/StreamPulse. Read pearl/README.md and pearl/DEVELOPMENT.md on main first. Check Git status and release state before making changes. Preserve Pearl.21 behavior and unrelated work. Obtain approval before publishing or changing main.
 
 ## Historical Pearl.21 release handoff
 
