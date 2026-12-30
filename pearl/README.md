@@ -6,7 +6,13 @@ This folder builds the Pearl desktop app. The repository root also contains an i
 
 ### Current version and branch
 
-Local Windows preview 0.1.0-pearl.23 on feature/pearl23-gift-diamonds, based on main a962e57. No merge or publication. [Pearl.22](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-pearl.22) remains the public download. Share its .exe under Assets.
+**0.1.0-pearl.23** is [published on GitHub](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-pearl.23). Branch feature/pearl23-gift-diamonds merged to main at 8b57762. The installer, blockmap and public in-app feed were verified. The Pearl.22 manifest was retained for rollback. In Pearl Preview choose Settings → Check for updates → Download → Install and restart.
+
+### Local Pearl Beta.3
+
+The separate local/pearl-beta3 worktree builds 0.1.0-beta.3 from the same merge using the earlier Pearl Beta identity and packaging layout. It has the Gift Diamonds changes, separate Pearl Beta settings and manual updates. It is unsigned and has not been published. It can upgrade older Pearl Beta installations. The missing beta config and outdated Core smoke test on the Preview branch were addressed in the local Beta worktree only. Use npm.cmd run dist:beta and npm.cmd run beta:check there after dependency installation and icon generation. Like Beta.2, this package does not bundle the separate offline speech model or full video-tool runtime.
+
+Beta type checks, Direct gift history and packaged startup passed with an isolated test profile. The initial restricted history test failed and passed outside the sandbox. Electron logged GPU command-buffer warnings after the hidden startup test passed. Check real rendering, a fresh Windows install and live gift values before wider testing. Close Preview before testing Beta to avoid competing for overlay ports. Beta installer SHA-256 FCF7A0A0E675DA415A69571CA3EBAB097CBC27A5443CFD40B6392159A7A75749.
 
 ### Changes and features
 
@@ -22,7 +28,7 @@ Windows build, type checks, eleven Node tests including tests/gift-diamonds.cjs 
 
 ### Outstanding work and recommendations
 
-Compare against TikTok Studio after a real Direct LIVE, including streak gifts and reconnects. Resume from the local .23 worktree. Update both files after testing and obtain approval before publishing or merging.
+Compare against TikTok Studio after a real Direct LIVE, including streak gifts and reconnects. Resume Preview development from main. Update both files after testing and obtain approval before publishing or merging.
 
 ## Historical Pearl.22 HUD handoff
 
