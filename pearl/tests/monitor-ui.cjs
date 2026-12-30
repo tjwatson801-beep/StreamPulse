@@ -17,7 +17,7 @@ app.whenReady().then(async()=>{
       {x:-1280,y:0,width:1280,height:960}),{x:-720,y:0,width:720,height:960});
     ipcMain.handle('analytics:read',()=>({
       online:true,history:[],viewers:83,rate:12,
-      current:{start:Date.now()-120000,end:Date.now(),peak:110,likes:300,trend:[],
+      current:{start:Date.now()-120000,end:Date.now(),peak:110,likes:300,giftDiamonds:150,unknownGiftUnits:2,trend:[],
         markers:[{at:Date.now(),reason:'likes spike · 300 vs 40 last minute'}]}
     }));
     const js=code=>panel.webContents.executeJavaScript(code);
@@ -76,6 +76,12 @@ app.whenReady().then(async()=>{
     }`);
     await js("document.querySelector('.layoutChoice input').click()");
     assert(await js("document.querySelector('.tileOptions').disabled && !document.querySelector('.tileLarge').draggable"));
+    await js(`{
+      const goal=document.querySelectorAll('.pulseEdit input[type=number]')[3];
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(goal,'100');
+      goal.dispatchEvent(new Event('input',{bubbles:true}));
+    }`);
+    assert(await js("[...document.querySelectorAll('.tileGoal')].some(t=>t.textContent.includes('Gift Diamonds') && t.textContent.includes('150 +'))"));
     await click('Borderless');
     assert(await js("!document.querySelector('.hudTitle')"));
     panel.destroy();

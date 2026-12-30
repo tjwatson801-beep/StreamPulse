@@ -37,6 +37,7 @@ export function normalizeDirectEvent(event: string, raw: any): { event: string; 
     displayType: marker || text(raw.common?.displayText?.key || raw.displayType),
     action: typeof raw.action === "string" && /follow|share/i.test(raw.action) ? raw.action : "",
     likeCount: raw.count ?? raw.likeCount, totalLikeCount: raw.total ?? raw.totalLikeCount,
+    directDiamondValue: raw.giftDetails?.diamondCount ?? gift.diamondCount ?? raw.diamondCount,
     giftName: text(gift.name || raw.giftName) || (raw.giftId ? "Gift " + text(raw.giftId) : "Gift"),
     giftPictureUrl: imageUrl(gift.image) || imageUrl(gift.icon) || imageUrl(gift.giftImage) || imageUrl(raw.giftPictureUrl),
     giftType: gift.type ?? gift.giftType ?? raw.giftType,

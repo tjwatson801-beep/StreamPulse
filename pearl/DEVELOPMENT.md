@@ -1,6 +1,28 @@
 # Pearl development
 
-## Pearl.22 HUD handoff
+## Pearl.23 · Gift Diamonds handoff
+
+### Current version and branch
+
+Local Windows preview 0.1.0-pearl.23 on feature/pearl23-gift-diamonds, based on main a962e57. No merge or publication. [Pearl.22](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-pearl.22) remains the public download. Share its .exe under Assets.
+
+### Changes and features
+
+Direct TikTok Gift Diamonds totals the reported per-unit value times completed quantities. It measures observed gifts. Creator earnings may differ. A plus sign indicates a partial total and a dash indicates unavailable data. The tile supports reordering, visibility, opacity, locking and sizing. Choose Customize widgets and goals to enable a positive target. Zero disables it. Session history retains totals and missing-unit counts.
+
+### Bugs and safeguards
+
+The decoder resets on reconnect. Analytics retains completed gift IDs in memory for the session to prevent counting replays. Missing, zero, invalid and unsafe values are excluded from the sum while gift units still count. Existing three-goal layouts start with the fourth goal disabled. New rooms and manual disconnects reset the total.
+
+### Test results and known issues
+
+Windows build, type checks, eleven Node tests including tests/gift-diamonds.cjs and three Electron checks passed. Simulations covered combos, reconnects, history, partial totals and goal highlighting. Replays with missing or changed IDs may duplicate. Gifts before connection or during gaps may be missed. Unsigned installer SHA-256 b54e485061d8933adb328d8479036a3d5c97e60a6c22941be2c081d1816b7c8f.
+
+### Outstanding work and recommendations
+
+Compare against TikTok Studio after a real Direct LIVE, including streak gifts and reconnects. Resume from the local .23 worktree. Update both files after testing and obtain approval before publishing or merging.
+
+## Historical Pearl.22 HUD handoff
 
 ### Current version and branch
 
@@ -31,7 +53,7 @@ Unsigned installer in `release-pearl8/Pearl-Preview-Setup-0.1.0-pearl.22.exe`. I
 
 Test over a real game in windowed and exclusive fullscreen, check the shortcut alongside streaming hotkeys and verify DPI changes and physical monitor removal. Test low-opacity text against bright footage. Confirm the .21 upgrade and saved layout with the intended profile after backing it up. Keep generated builds, test data and credentials out of Git. Update both handoff files after testing or release.
 
-**Next chat** — Continue from main in tjwatson801-beep/StreamPulse. Read pearl/README.md and pearl/DEVELOPMENT.md on main first. Check Git status and release state before making changes. Preserve Pearl.21 behavior and unrelated work. Obtain approval before publishing or changing main.
+**Pearl.22 handoff** — Continue from main in tjwatson801-beep/StreamPulse. Read pearl/README.md and pearl/DEVELOPMENT.md on main first. Check Git status and release state before making changes. Preserve Pearl.21 behavior and unrelated work. Obtain approval before publishing or changing main.
 
 ## Historical Pearl.21 release handoff
 
