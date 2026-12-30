@@ -11,13 +11,13 @@ function setup() {
   const context = vm.createContext({
     analytics: new (require("../dist-electron/analytics").Analytics)(),
     autoConnectLive: false, credits: { start() {}, end() {}, collect() {} }, provider: current, reconnectEnabled: true, closing: false, reconnectTimer: null,
-    reconnectAttempts: 0, activeUsername: 'tester', activeProviderKind: 'tikfinity', connectRevision: 0,
+    reconnectAttempts: 0, activeUsername: 'tester', connectRevision: 0,
     send: (_, message) => messages.push(message), diagnosticLog() {},
     setTimeout: (fn, ms) => { const id = timers.size + 1; timers.set(id, { fn, ms }); return id; },
     clearTimeout: id => timers.delete(id),
     readKey: async () => 'test',
     likesTracker: { startStream() {} },
-    TikFinityProvider: class { onEvent() {} onStatus() {} async connect() { throw new Error('Unexpected server response: 429'); } }
+    DirectTikTokProvider: class { onEvent() {} onStatus() {} async connect() { throw new Error('Unexpected server response: 429'); } }
   });
   vm.runInContext(ts.transpileModule(functions, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText, context);
   vm.runInContext('bind(provider)', context);

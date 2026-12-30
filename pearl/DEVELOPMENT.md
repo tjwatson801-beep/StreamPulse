@@ -1,6 +1,28 @@
 # Pearl development
 
-## Pearl.23 · Gift Diamonds handoff
+## Pearl.24 and Beta.4 · Direct TikTok handoff
+
+### Current version and branch
+
+Release branch feature/pearl24-direct from main ab47309. [Pearl.24 Preview](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-pearl.24) uses the in-app updater. [Pearl Beta.4](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-beta.4) uses a separate profile and manual downloads. Close one edition before running the other. Use the Windows .exe under Assets. Both installers are unsigned.
+
+### Changes and features
+
+Setup, Settings and Live show **Direct TikTok** as the only connection. Enter the TikTok username and start the LIVE before connecting. The external signing service can impose access and rate limits. The connection handler ignores obsolete provider arguments. Reconnect and new sessions use the Direct provider.
+
+### Bugs and fixes
+
+Older profiles could default to the previous connector. Load, save and restore now normalize a stored provider string to direct without changing the original input object. The renderer defaults to direct if the field is absent. Old connection hints, fallback messages and the connection experimental label have been removed. The unused adapter is excluded from the packages. Upstream license notices remain intact.
+
+### Test results and known issues
+
+Production build, type checks, 12 Node checks, both packaged app scans, Preview runtime, Credits UI, monitor UI and isolated Beta startup passed. Electron emitted GPU warnings during Beta test shutdown. Real LIVE connectivity and hardware rendering need confirmation. Both local installers are unsigned.
+
+### Outstanding work and recommendations
+
+Check an existing account username before connecting, then verify a live reconnect and gift totals. Use node tests/direct-only.cjs with the packaged Preview and Beta app.asar paths after building. Update both handoffs when release status changes. Obtain approval before merging or publishing.
+
+## Historical Pearl.23 · Gift Diamonds handoff
 
 ### Current version and branch
 
@@ -126,7 +148,7 @@ Use the [README](README.md) build steps starting with npm ci. Keep main and the 
 
 ## Implementation map
 
-- `electron/providers/LiveProvider.ts` adds an optional analytics callback. DirectTikTokProvider and TikFinityProvider pass roomUser and explicit share signals separately from reactions. Direct uses the connector's share event to avoid also counting social notifications. Check both providers against a live room. The parser accepts viewerCount or total, never totalUser, popularity or join events.
+- `electron/providers/LiveProvider.ts` adds an optional analytics callback. DirectTikTokProvider passes roomUser and explicit share signals separately from reactions. Direct uses the connector's share event to avoid also counting social notifications. Check both providers against a live room. The parser accepts viewerCount or total, never totalUser, popularity or join events.
 - `electron/main.ts` binds only the active provider. Collection occurs before likes are routed to rankings and before UI filtering. Mock IPC bypasses collection. Ordinary events rely on upstream decoder deduplication. Raw share events have no independent replay filter.
 - `electron/analytics.ts` owns one session, a set of normalized chatter names, a sliding chat window, a 90-point trend and viewer-time integration. Pause clears the current sample. A new room ID rolls the session. No confirmed boundary means manual disconnect is needed.
 - `electron/analyticsStore.ts` checkpoints via temporary file and rename. On a read or parse failure saving pauses to preserve the original. Close Pearl, back up the file, move it aside and reopen. Writes are synchronous and bounded by retention. Profile switching and performance under heavy load still need Windows testing.
@@ -138,7 +160,7 @@ Use the [README](README.md) build steps starting with npm ci. Keep main and the 
 Production Vite and Electron TypeScript compilation and renderer type checking passed on Linux with Node 24 and npm ci --ignore-scripts. These ten Node checks passed after building. The reconnect and updater test harnesses now include analytics.
 
 ```powershell
-$checks = 'analytics','intelligence','reconnect','updater','credits-manager','direct-tiktok','tikfinity','likes','gift-completion','tts-filters'
+$checks = 'analytics','intelligence','reconnect','updater','credits-manager','direct-tiktok','direct-only','likes','gift-completion','tts-filters'
 foreach ($check in $checks) {
   node "tests/$check.cjs"
   if ($LASTEXITCODE -ne 0) { throw "$check failed" }

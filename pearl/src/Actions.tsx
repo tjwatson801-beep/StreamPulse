@@ -35,7 +35,7 @@ export default function Actions({ settings, update, test, testChat, chatOverlayU
         <label>Spin webhook URL<input type="url" value={r.webhookUrl || ''} placeholder="Paste the URL from Lucky Wheel" onChange={e => change(r.id, { webhookUrl: e.target.value })}/></label>
         <label>Request method<select value={r.webhookMethod || 'GET'} onChange={e => change(r.id, { webhookMethod: e.target.value as 'GET' | 'POST' })}><option>GET</option><option>POST</option></select></label>
         {r.webhookMethod === 'POST' && <label>JSON request body (only if required)<textarea value={r.webhookBody || ''} onChange={e => change(r.id, { webhookBody: e.target.value })}/></label>}
-        <small>Copy the spin URL and method from Lucky Wheel or its TikFinity setup. Keep Lucky Wheel running. Test action sends a real request; check the wheel and the Live activity log for the result.</small>
+        <small>Copy the spin URL and method from Lucky Wheel. Keep Lucky Wheel running. Test action sends a real request; check the wheel and the Live activity log for the result.</small>
       </>}
       <button disabled={testing !== null || (r.kind === 'webhook' && !r.webhookUrl?.trim()) || !r.giftName.trim() || (r.kind === 'sound' && !r.soundPath) || (r.kind === 'tts' && !r.message.trim())} onClick={async () => { setTesting(r.id); try { await test(r); } finally { setTesting(null); } }}>{testing === r.id ? "Testing…" : "Test action"}</button><small>Tests use viewer “GoldFan” and the minimum quantity, even when this rule is disabled.</small>
     </section>)}

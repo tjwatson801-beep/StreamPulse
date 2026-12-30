@@ -24,9 +24,9 @@ export function directError(error: any): string {
     .replace(/https?:\/\/\S+/gi, "[service URL]").replace(/[\r\n]/g, " ").slice(0, 500);
   const code = Number(e?.response?.status || e?.statusCode);
   if (/ratelimit|rate.limit|too many|429/i.test(name + " " + message) || code === 429)
-    return "Direct TikTok signing rate limit reached. Automatic reconnect is paused. Wait before connecting again, or select TikFinity.";
+    return "Direct TikTok signing rate limit reached. Automatic reconnect is paused. Wait before connecting again.";
   if (/premium|api.key|unauthorized|forbidden|evaluation|subscription/i.test(name + " " + message) || [401, 402, 403].includes(code))
-    return "The signing service requires account access. Automatic reconnect is paused. Select TikFinity as a fallback.";
+    return "The signing service requires account access. Automatic reconnect is paused. Check your signing service access.";
   if (/offline|not.live|isn't online/i.test(name + " " + message))
     return "This TikTok account is not LIVE. Automatic reconnect is paused. Start your LIVE, then connect again.";
   return "Direct TikTok: " + message;
@@ -112,7 +112,7 @@ export class DirectTikTokProvider implements LiveProvider {
       if (!current()) return;
       this.roomId = String(result.roomId || "");
       if (this.roomId) this.rooms.forEach(handler => handler(this.roomId));
-      this.setStatus("connected", "Connected directly to @" + uniqueId + "; TikFinity is not required");
+      this.setStatus("connected", "Connected directly to @" + uniqueId);
     } catch (error) {
       if (!current()) return;
       this.connection = null; this.generation++; this.close(connection);

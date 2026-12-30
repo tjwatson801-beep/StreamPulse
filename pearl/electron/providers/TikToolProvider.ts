@@ -86,7 +86,7 @@ export class TikToolProvider implements LiveProvider {
     });
   }
 
-  // Shared webcast decoder, also used by the local TikFinity provider.
+  // Shared webcast decoder.
   handle(payload: any) {
     const kind = String(payload?.event || payload?.type || payload?.data?.type || "").toLowerCase();
     const data = payload?.data || payload;

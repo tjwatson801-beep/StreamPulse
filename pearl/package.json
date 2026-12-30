@@ -1,6 +1,6 @@
 {
   "name": "pearl-preview",
-  "version": "0.1.0-pearl.23",
+  "version": "0.1.0-pearl.24",
   "private": true,
   "description": "Pearl Midnight design preview for live streaming",
   "author": "Pearl",
@@ -13,8 +13,8 @@
     "dist:win": "npm run build && electron-builder --win nsis",
     "release:check": "npm run build && tsc --noEmit && node scripts/release-check.cjs",
     "video:check": "node scripts/video-check.cjs",
-    "dist:beta": "npm run build && node scripts/beta-preflight.cjs && electron-builder --win nsis --config electron-builder.beta.json --publish never",
-    "pack:beta": "npm run build && node scripts/beta-preflight.cjs && electron-builder --win --dir --config electron-builder.beta.json --publish never",
+    "dist:beta": "npm run build && electron-builder --win nsis --config electron-builder.beta.cjs --publish never",
+    "pack:beta": "npm run build && electron-builder --win --dir --config electron-builder.beta.cjs --publish never",
     "beta:check": "node scripts/beta-check.cjs",
     "test:credits": "node tests/credits-manager.cjs"
   },
@@ -49,6 +49,7 @@
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
+        "!dist-electron/providers/TikFinityProvider.js",
       "package.json"
     ],
     "extraResources": [

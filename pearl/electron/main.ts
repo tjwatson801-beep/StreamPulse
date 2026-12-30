@@ -17,7 +17,6 @@ import { appendFileSync, existsSync, mkdirSync, statSync, renameSync, rmSync } f
 import path from "path";
 import { LiveEvent, LiveProvider, ProviderStatus } from "./providers/LiveProvider";
 import { DirectTikTokProvider } from "./providers/DirectTikTokProvider";
-import { TikFinityProvider } from "./providers/TikFinityProvider";
 import { OVERLAY_PORT, processLibraryEvent, setLikesAppearance, likesTracker, publishLikes, showOverlayAlert, startOverlayServer, stopOverlayServer } from "./overlayServer";
 import { extractTunnelToken, getSecureOverlayInfo, normalizeHostname, restartSecureTunnel, startSecureTunnel, stopSecureTunnel } from "./secureTunnel";
 
@@ -56,7 +55,6 @@ let analytics: AnalyticsStore;
 let activeUsername = "";
 let reconnectEnabled = false;
 let autoConnectLive = false;
-let activeProviderKind: "direct" | "tikfinity" = "tikfinity";
 let connectRevision = 0;
 const statePath = () => path.join(app.getPath("userData"), "settings.json");
 const secretPath = () => path.join(app.getPath("userData"), "tiktool-key.bin");
@@ -107,7 +105,7 @@ function scheduleReconnect() {
 }
 function bind(current: LiveProvider) {
   current.analytics = signal => { if (current === provider) analytics.signal(signal); };
-  current.onRoom?.(roomId => { if (current !== provider) return; analytics.start(roomId,Date.now(),activeProviderKind==='direct'); likesTracker.startStream(activeUsername, roomId); credits.start(activeUsername, roomId); publishLikes(); });
+  current.onRoom?.(roomId => { if (current !== provider) return; analytics.start(roomId,Date.now(),true); likesTracker.startStream(activeUsername, roomId); credits.start(activeUsername, roomId); publishLikes(); });
   current.onEvent((event: LiveEvent) => {
     if (current !== provider) return;
     analytics.event(event);
@@ -120,7 +118,7 @@ function bind(current: LiveProvider) {
   current.onStatus((status: ProviderStatus, message?: string) => {
     if (current !== provider) return;
     if (message?.startsWith('The LIVE ended.')) { credits.end(); analytics.finish(); }
-    else if (status === 'connected') analytics.start('',Date.now(),activeProviderKind==='direct');
+    else if (status === 'connected') analytics.start('',Date.now(),true);
     else analytics.pause();
     if (status === 'connected') credits.start(activeUsername, '');
     if (status === "error" && stopForRateLimit(message)) return;
@@ -135,7 +133,7 @@ async function connectProvider(username: string, reconnecting = false) {
   try {
     await disconnect(false);
     if (revision !== connectRevision) return { ok: false, error: "Connection cancelled" };
-    const current = activeProviderKind === "direct" ? new DirectTikTokProvider(diagnosticLog) : new TikFinityProvider(diagnosticLog); provider = current; bind(current);
+    const current = new DirectTikTokProvider(diagnosticLog); provider = current; bind(current);
     likesTracker.startStream(username, "");
     await current.connect(username); return revision === connectRevision ? { ok: true } : { ok: false, error: "Connection cancelled" };
   } catch (error) {
@@ -197,7 +195,7 @@ app.whenReady().then(async () => {
   diagnosticLog(`Pearl ${app.getVersion()} started`);
   ipcMain.handle("core:gift-catalog", async () => ({ ok: false, error: "Pearl uses your saved gift library and automatically adds gifts received during LIVE. A full catalog download is not available through this connection." }));
   ipcMain.handle("core:diagnostics", async () => {
-    const snapshot = provider?.diagnostics?.() || { provider: activeProviderKind, status: "disconnected", receivedCount: 0 };
+    const snapshot = provider?.diagnostics?.() || { provider: "Direct TikTok", status: "disconnected", receivedCount: 0 };
     diagnosticLog(`Snapshot ${JSON.stringify(snapshot)}`);
     let recent = ""; try { recent = (await fs.readFile(diagnosticLogPath(), "utf8")).split("\n").slice(-60).join("\n"); } catch {}
     return `Pearl ${app.getVersion()}\n${JSON.stringify(snapshot, null, 2)}\nLog: ${diagnosticLogPath()}\n${logFailure}\n\n${recent}`;
@@ -223,13 +221,12 @@ app.whenReady().then(async () => {
   ipcMain.handle("core:save", async (_event, state: unknown) => { await settingsStore.save(state); setLikesAppearance(state as { likesBackgroundOpacity?: unknown; likesShowBorder?: unknown }); return { ok: true }; });
   ipcMain.handle("core:credential-status", async () => ({ hasCredential: Boolean(await readKey()), hasTunnelCredential: Boolean(await readTunnelToken()) }));
   ipcMain.handle("core:credential-save", async (_event, value: string) => { if (!safeStorage.isEncryptionAvailable()) return { ok: false, error: "Windows encryption is unavailable." }; await fs.mkdir(path.dirname(secretPath()), { recursive: true }); await fs.writeFile(secretPath(), safeStorage.encryptString(String(value).trim())); return { ok: true }; });
-  ipcMain.handle("core:connect", async (_event, username: string, mode?: string) => {
-    const kind = mode === "direct" ? "direct" : "tikfinity";
+  ipcMain.handle("core:connect", async (_event, username: string) => {
     const normalized = String(username || "").trim().replace(/^@/, "");
-    if (kind === "direct" && !/^[a-zA-Z0-9_.]{1,64}$/.test(normalized)) return { ok: false, error: "Enter your TikTok username in Settings." };
+    if (!/^[a-zA-Z0-9_.]{1,64}$/.test(normalized)) return { ok: false, error: "Enter your TikTok username in Settings." };
     const saved = await settingsStore.load();
     autoConnectLive = saved.autoConnectLive === true;
-    activeProviderKind = kind; activeUsername = normalized || "TikFinity";
+    activeUsername = normalized;
     reconnectEnabled = true; reconnectAttempts = 0; return connectProvider(activeUsername);
   });
   ipcMain.handle("core:disconnect", async () => { await disconnect(); return { ok: true }; });

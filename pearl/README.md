@@ -2,7 +2,29 @@
 
 This folder builds the Pearl desktop app. The repository root also contains an independent StreamPulse Core project. Run Pearl commands inside `pearl/`. Check [package.json](package.json) for the version and [DEVELOPMENT.md](DEVELOPMENT.md) for the analytics implementation history.
 
-## Pearl.23 · Gift Diamonds handoff
+## Pearl.24 and Beta.4 · Direct TikTok handoff
+
+### Current version and branch
+
+Release branch feature/pearl24-direct from main ab47309. [Pearl.24 Preview](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-pearl.24) uses the in-app updater. [Pearl Beta.4](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-beta.4) uses a separate profile and manual downloads. Close one edition before running the other. Use the Windows .exe under Assets. Both installers are unsigned.
+
+### Changes and features
+
+Setup, Settings and Live show **Direct TikTok** as the only connection. Enter the TikTok username and start the LIVE before connecting. The external signing service can impose access and rate limits. The connection handler ignores obsolete provider arguments. Reconnect and new sessions use the Direct provider.
+
+### Bugs and fixes
+
+Older profiles could default to the previous connector. Load, save and restore now normalize a stored provider string to direct without changing the original input object. The renderer defaults to direct if the field is absent. Old connection hints, fallback messages and the connection experimental label have been removed. The unused adapter is excluded from the packages. Upstream license notices remain intact.
+
+### Test results and known issues
+
+Production build, type checks, 12 Node checks, both packaged app scans, Preview runtime, Credits UI, monitor UI and isolated Beta startup passed. Electron emitted GPU warnings during Beta test shutdown. Real LIVE connectivity and hardware rendering need confirmation. Both local installers are unsigned.
+
+### Outstanding work and recommendations
+
+Check an existing account username before connecting, then verify a live reconnect and gift totals. Use node tests/direct-only.cjs with the packaged Preview and Beta app.asar paths after building. Update both handoffs when release status changes. Obtain approval before merging or publishing.
+
+## Historical Pearl.23 · Gift Diamonds handoff
 
 ### Current version and branch
 
@@ -122,7 +144,7 @@ The streamer liked rearranging tiles in the pop-out. Keep drag and drop and the 
 
 ### Verification and next steps
 
-Windows x64, Node 24.22.1. Production build and renderer type check passed. All ten Node tests passed (analytics, intelligence, reconnect, updater, credits-manager, direct-tiktok, tikfinity, likes, gift-completion, tts-filters). Packaged runtime, Credits UI and monitor UI passed. The installer was built with publishing disabled, then validated separately. No live profile was used for the monitor test.
+Windows x64, Node 24.22.1. Production build and renderer type check passed. All ten Node tests passed (analytics, intelligence, reconnect, updater, credits-manager, direct-tiktok, legacy adapter, likes, gift-completion, tts-filters). Packaged runtime, Credits UI and monitor UI passed. The installer was built with publishing disabled, then validated separately. No live profile was used for the monitor test.
 
 - Installer SHA-256 `b56bffb255ff420e4152d6ff75c4ddcce7b6a3e86a9b575f0a4b28eca53e3675`. Unsigned Windows preview. The installer has not been run against a live profile.
 - Release record for [Pearl.21](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-pearl.21) and [current updater manifest](https://github.com/tjwatson801-beep/StreamPulse/releases/download/pearl-preview-updates/pearl.yml). Check the feed for the currently offered version. Source integration starts at main `0a3129b` with only the tested Pearl folder. Older unrelated Core changes and the legacy branch workflow stay on their original branches.
@@ -148,7 +170,7 @@ The viewer change compares the current reading to a sample about a minute ago. A
 
 ## Live analytics
 
-Open **Live**, choose your connection in Settings and click **Connect LIVE**. Keep TikFinity Desktop connected to the intended account when using TikFinity. Direct TikTok is experimental. A connected provider starts tracking. The dashboard refreshes every second and collection continues on other pages.
+Open **Live** and click **Connect LIVE**. Direct TikTok starts tracking when connected. The dashboard refreshes every second and collection continues on other pages.
 
 | Reading | Interpretation |
 | --- | --- |
