@@ -4,7 +4,7 @@ import type {Stats} from './Dashboard';
 const key='pearl.dashboard.22';
 const names=['My layout','Gaming','Chatting','Events'];
 type Layout={locked?:boolean,opacity?:Record<string,number>,order:string[],hidden:string[],large?:string[],wide:string[],goals:number[]};
-const initial:Layout={order:[],hidden:[],wide:[],goals:[100,10000,25]};
+const initial:Layout={order:[],hidden:[],wide:[],goals:[100,10000,25,0]};
 type Library={active:string;layouts:Record<string,Layout>};
 function read():Library {
   let original=initial;
@@ -54,8 +54,9 @@ export function Widgets({cells,data}:{cells:string[][];data?:Stats}) {
     next.splice(target,0,id);
     save({order:next});
   }
-  const goals=['Peak viewers','Likes','Follows'];
-  const totals=[data?.current?.peak,data?.current?.likes,data?.current?.follows];
+  const goals=['Peak viewers','Likes','Follows','Gift Diamonds'];
+  const targets=goals.map((_,i)=>layout.goals[i]??0);
+  const totals=[data?.current?.peak,data?.current?.likes,data?.current?.follows,data?.current?.giftDiamonds];
   const met=goals.flatMap((name,i)=>layout.goals[i]>0 && (totals[i]??0)>=layout.goals[i]?[name+' · '+layout.goals[i].toLocaleString()]:[]);
   const latest=data?.current?.markers?.at(-1);
   const spike=latest && data?.online && Date.now()-latest.at<60000
@@ -70,7 +71,8 @@ export function Widgets({cells,data}:{cells:string[][];data?:Stats}) {
     </label></div>
     <details className="pulseEdit"><summary>Customize widgets and goals</summary>
       <p>Changes save to the selected layout. Drag cards to reorder or use the arrows. Set a goal to zero to disable its alert.</p>
-      <div className="row">{goals.map((name,i)=><label key={name}>{name}<input type="number" min="0" value={layout.goals[i]} onChange={e=>save({goals:layout.goals.map((n,j)=>i===j?Math.max(0,Math.floor(Number(e.target.value))):n)})}/></label>)}</div>
+      <p>Gift Diamonds counts reported gift values on Direct TikTok. A plus sign indicates missing values. Creator earnings may differ.</p>
+      <div className="row">{goals.map((name,i)=><label key={name}>{name}<input type="number" min="0" value={targets[i]} onChange={e=>save({goals:targets.map((n,j)=>i===j?Math.max(0,Math.floor(Number(e.target.value))):n)})}/></label>)}</div>
       <fieldset className="tileOptions" disabled={layout.locked}>
       {order.map((id,i)=><div key={id} className="pulseLine">
         <label><input type="checkbox" checked={!layout.hidden.includes(id)} onChange={()=>save({hidden:toggle(layout.hidden,id)})}/> {id}</label>
@@ -98,6 +100,8 @@ export function Widgets({cells,data}:{cells:string[][];data?:Stats}) {
         className={[layout.large?.includes(id)?'tileLarge':layout.wide.includes(id)?'tileWide':'',
           spike===id?'tileSpike':'',met.some(m=>m.startsWith(id+' ·'))?'tileGoal':''].join(' ')}>
         <small>{id}</small><strong>{values.get(id)}</strong>
+        {id==='Gift Diamonds' && <small>{data?.current?.giftDiamonds==null?'Direct TikTok only':
+          data.current.unknownGiftUnits ? 'Units missing a value · '+data.current.unknownGiftUnits.toLocaleString():'Reported gift value'}</small>}
         {id==='Viewers now' && data?.delta!=null && <small>{data.delta>0?'+':''}{data.delta} vs ~1 min ago</small>}
       </div>)}</div>
   </>;

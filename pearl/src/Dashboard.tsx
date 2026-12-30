@@ -10,6 +10,10 @@ export type Stats = {
 };
 const format = (n?:number|null) => n == null ? '—' : n.toLocaleString();
 const average = (s?:Row) => s?.coverage ? (s.area/s.coverage).toFixed(1) : '—';
+function diamonds(s?:Row){
+  if(s?.giftDiamonds==null || (s.unknownGiftUnits && !s.giftDiamonds))return '—';
+  return format(s.giftDiamonds)+(s.unknownGiftUnits?' +':'');
+}
 function elapsed(ms:number) {
   const n = Math.max(0,Math.floor(ms/1000));
   return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':');
@@ -119,7 +123,7 @@ export default function Dashboard() {
   const cells = [
     ['Viewers now',format(data?.viewers)],['Peak viewers',format(s?.peak)],['Average viewers',average(s)],
     ['Chat · last 60s',s ? format(data?.rate) : '—'],['Messages',format(s?.chats)],['Unique chatters',format(s?.chatters)],
-    ['Likes',format(s?.likes)],['Follows',format(s?.follows)],['Shares',format(s?.shares)],['Gift units',format(s?.gifts)]
+    ['Likes',format(s?.likes)],['Follows',format(s?.follows)],['Shares',format(s?.shares)],['Gift units',format(s?.gifts)],['Gift Diamonds',diamonds(s)]
   ];
   return <div className={compact?'pulseBoard compactBoard':'pulseBoard'}>
     {failed && <p role="alert">Analytics unavailable. Retrying…</p>}
@@ -165,7 +169,7 @@ export default function Dashboard() {
       {data?.history.map(row=><div className="pulseRecord" key={row.start}>
         <strong>{new Date(row.start).toLocaleString()} · {elapsed(row.end-row.start)}</strong>
         <div>Peak {format(row.peak)} · Average {average(row)} · {row.chats} messages · {row.chatters} chatters</div>
-        <small>{row.likes} likes · {row.follows} follows · {row.shares} shares · {row.gifts} gift units</small>
+        <small>{row.likes} likes · {row.follows} follows · {row.shares} shares · {row.gifts} gift units · Gift Diamonds {diamonds(row)}{row.unknownGiftUnits ? " (missing values for "+format(row.unknownGiftUnits)+" units)" : ""}</small>
       </div>)}
       <p>Disconnect to finish a session. Pearl keeps the latest 30 sessions on this computer.</p>
     </details>}

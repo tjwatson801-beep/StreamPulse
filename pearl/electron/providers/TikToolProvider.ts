@@ -153,7 +153,10 @@ export class TikToolProvider implements LiveProvider {
     const common = { id: identity || `${now}-${Math.random()}`, user, displayName, time: new Date().toLocaleTimeString(), followRole, isFollower: followRole > 0, isSubscriber: Boolean(userData.isSubscriber) };
     for (const sticker of stickers) this.emit({ ...common, id: `${common.id}:sticker:${sticker.stickerId}`, type: "Sticker", detail: `sent sticker ${sticker.stickerId}`, ...sticker });
     if (kind === "chat") this.emit({ ...common, type: "Chat", detail: String(data?.comment || "") });
-    else if (kind === "gift") this.emit({ ...common, type: "Gift", detail: `sent ${data?.giftName || "Gift"}`, giftName: String(data?.giftName || "Gift"), giftImageUrl: typeof data?.giftPictureUrl === "string" ? data.giftPictureUrl : undefined, count: Number(data?.repeatCount || 1), comboComplete: data?.giftType != null && Number(data.giftType) !== 1 ? true : Boolean(data?.repeatEnd ?? true) });
+    else if (kind === "gift") this.emit({ ...common, type: "Gift",
+      giftDiamondsPerUnit: ['number','string','bigint'].includes(typeof data.directDiamondValue) &&
+        /^[1-9]\d*$/.test(String(data.directDiamondValue)) &&
+        Number.isSafeInteger(Number(data.directDiamondValue)) ? Number(data.directDiamondValue) : undefined, detail: `sent ${data?.giftName || "Gift"}`, giftName: String(data?.giftName || "Gift"), giftImageUrl: typeof data?.giftPictureUrl === "string" ? data.giftPictureUrl : undefined, count: Number(data?.repeatCount || 1), comboComplete: data?.giftType != null && Number(data.giftType) !== 1 ? true : Boolean(data?.repeatEnd ?? true) });
     else if (isSticker && !stickers.length) {
       this.emit({ ...common, type: "Sticker", detail: `A sticker event arrived without a readable sticker ID. Event: ${kind}. Fields: ${Object.keys(data || {}).slice(0, 20).join(", ")}.` });
     }

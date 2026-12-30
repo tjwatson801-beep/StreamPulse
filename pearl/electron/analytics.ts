@@ -11,8 +11,8 @@ export function roomSignal(kind: string, data: any): Signal | undefined {
 }
 
 const fresh = 60000;
-function session(start: number) {
-  return { start, end:start, chats:0, chatters:0, likes:0, follows:0, gifts:0, shares:0,
+function session(start: number, direct:boolean) {
+  return { giftDiamonds: direct ? 0 : null, unknownGiftUnits:0, start, end:start, chats:0, chatters:0, likes:0, follows:0, gifts:0, shares:0,
     minutes:[] as Minute[], markers:[] as Marker[], peak:null as number|null, area:0, coverage:0, trend:[] as {at:number,value:number}[] };
 }
 export type Summary = ReturnType<typeof session>;
@@ -20,16 +20,17 @@ export class Analytics {
   current?: Summary;
   history: Summary[] = [];
   private room = '';
+  private completedGiftIds = new Set<string>();
   private users = new Set<string>();
   private recent:number[] = [];
   private sample?: {at:number,value:number};
   private cursor = 0;
   private online = false;
 
-  start(room = '', now = Date.now()) {
+  start(room = '', now = Date.now(), direct=false) {
     if (room && this.room && this.room !== room) this.finish(now);
     if (room) this.room = room;
-    this.current ??= session(now);
+    this.current ??= session(now,direct);
     this.online = true;
   }
   private advance(now:number) {
@@ -53,6 +54,7 @@ export class Analytics {
     if (this.current) this.history = [this.current,...this.history].slice(0,30);
     this.current = undefined;
     this.room = '';
+    this.completedGiftIds.clear();
     this.users.clear();
     this.recent = [];
   }
@@ -86,7 +88,20 @@ export class Analytics {
     const units = e.type === 'Like' ? e.likeCount : e.count ?? 1;
     if (!units || units < 1 || !Number.isSafeInteger(units)) return;
     if (e.type === 'Like') { s.likes += units; record(s,now,'likes',units); }
-    if (e.type === 'Gift' && e.comboComplete !== false) { s.gifts += units; record(s,now,'gifts',units); }
+    if (e.type === 'Gift' && e.comboComplete !== false) {
+      if(s.giftDiamonds !== null){
+        // Decoder resets on reconnect. Keep completed IDs in memory until the session ends.
+        if(e.id && this.completedGiftIds.has(e.id))return;
+        if(e.id)this.completedGiftIds.add(e.id);
+        const value=e.giftDiamondsPerUnit;
+        if(value && value>0 && Number.isSafeInteger(value) &&
+           Number.isSafeInteger(s.giftDiamonds + units*value)){
+          s.giftDiamonds+=units*value;
+        }else s.unknownGiftUnits+=units;
+      }
+      s.gifts += units;
+      record(s,now,'gifts',units);
+    }
   }
   private trim(now:number) {
     while (this.recent.length && this.recent[0] <= now-60000) this.recent.shift();

@@ -107,7 +107,7 @@ function scheduleReconnect() {
 }
 function bind(current: LiveProvider) {
   current.analytics = signal => { if (current === provider) analytics.signal(signal); };
-  current.onRoom?.(roomId => { if (current !== provider) return; analytics.start(roomId); likesTracker.startStream(activeUsername, roomId); credits.start(activeUsername, roomId); publishLikes(); });
+  current.onRoom?.(roomId => { if (current !== provider) return; analytics.start(roomId,Date.now(),activeProviderKind==='direct'); likesTracker.startStream(activeUsername, roomId); credits.start(activeUsername, roomId); publishLikes(); });
   current.onEvent((event: LiveEvent) => {
     if (current !== provider) return;
     analytics.event(event);
@@ -120,7 +120,7 @@ function bind(current: LiveProvider) {
   current.onStatus((status: ProviderStatus, message?: string) => {
     if (current !== provider) return;
     if (message?.startsWith('The LIVE ended.')) { credits.end(); analytics.finish(); }
-    else if (status === 'connected') analytics.start();
+    else if (status === 'connected') analytics.start('',Date.now(),activeProviderKind==='direct');
     else analytics.pause();
     if (status === 'connected') credits.start(activeUsername, '');
     if (status === "error" && stopForRateLimit(message)) return;
