@@ -62,8 +62,8 @@ jobs:
           app="$(find release-pearl-beta5 -maxdepth 2 -name 'Pearl Beta.app' -print -quit)"
           test -d "$app"
           res="$app/Contents/Resources"
-          lipo -verify_arch "$CPU" "$app/Contents/MacOS/Pearl Beta"
-          lipo -verify_arch "$CPU" "$res/cloudflared"
+          lipo "$app/Contents/MacOS/Pearl Beta" -verify_arch "$CPU"
+          lipo "$res/cloudflared" -verify_arch "$CPU"
           test ! -f "$res/cloudflared.exe"
           test ! -f "$res/visual-ocr.ps1"
           "$res/cloudflared" --version
