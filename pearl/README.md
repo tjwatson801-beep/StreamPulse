@@ -6,7 +6,7 @@ This folder builds the Pearl desktop app. The repository root also contains an i
 
 ### Current version and branch
 
-0.1.0-beta.5 on feature/pearl-beta5-platforms starts at the published Beta.4 source 42f2acf. No release or updater changes. Keep the Preview package version separate from the beta extraMetadata version. See [tester guide](BETA5-TESTING.md).
+0.1.0-beta.5 on feature/pearl-beta5-platforms starts at the published Beta.4 source 42f2acf. [Beta.5 is published for Windows x64, Apple silicon and Intel Macs](https://github.com/tjwatson801-beep/StreamPulse/releases/tag/v0.1.0-beta.5) at commit 506a6a0. Installer hashes matched and anonymous downloads were verified. The Preview updater and main branch are unchanged. Keep the Preview package version separate from the beta extraMetadata version. See [tester guide](BETA5-TESTING.md).
 
 ### Changes and features
 
