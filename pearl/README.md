@@ -2,7 +2,29 @@
 
 This folder builds the Pearl desktop app. The repository root also contains an independent StreamPulse Core project. Run Pearl commands inside `pearl/`. Check [package.json](package.json) for the version and [DEVELOPMENT.md](DEVELOPMENT.md) for the analytics implementation history.
 
-## Pearl.24 and Beta.4 · Direct TikTok handoff
+## Pearl Beta.5 · Windows and macOS handoff
+
+### Current version and branch
+
+0.1.0-beta.5 on feature/pearl-beta5-platforms starts at the published Beta.4 source 42f2acf. No release or updater changes. Keep the Preview package version separate from the beta extraMetadata version. See [tester guide](BETA5-TESTING.md).
+
+### Changes and features
+
+Windows x64 NSIS installer and independent Apple Silicon and Intel DMGs. The Mac builds bundle verified architecture-specific cloudflared 2026.12.2 helpers and check common Homebrew video tool paths. They omit Windows OCR, EXE and ICO resources. Direct TikTok, Gift Diamonds, HUD and the isolated Beta profile carry over. Close Preview before opening Beta.
+
+### Fixes
+
+The initial Mac jobs used the wrong lipo argument order. The corrected architecture checks passed. The Intel test initially timed out after passing its assertions because Chromium still used its cache. Cleanup now runs after Electron exits. Windows startup also passed again with this change.
+
+### Results and known issues
+
+Windows packaged startup and Direct-only checks passed. Windows logged GPU messages on test teardown. The [native macOS runs](https://github.com/tjwatson801-beep/StreamPulse/actions/runs/53159830007) passed both architectures, Direct adapter and gift checks, packaged startup with simulated services, signature checks and hdiutil verification. Local Apple Silicon DMG came from the [first successful arm64 job](https://github.com/tjwatson801-beep/StreamPulse/actions/runs/53159159322/job/164615530452) before the test-only cleanup fix. Windows is unsigned. Mac uses ad hoc signatures without Apple notarization. System security may block opening the apps. No physical LIVE test or clean install completed.
+
+### Next steps
+
+Test on actual Macs, check Gatekeeper, multi-display scaling, shortcuts, overlay connectivity, media tools and TTS. Visual text detection is Windows-only. FFmpeg, FFprobe and offline speech tools are not bundled. Use the beta workflow on this branch for macOS. Do not publish installers or merge without approval.
+
+## Historical Pearl.24 and Beta.4 · Direct TikTok handoff
 
 ### Current version and branch
 
