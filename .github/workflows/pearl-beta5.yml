@@ -1,0 +1,87 @@
+name: Pearl Beta 5 macOS
+on:
+  push:
+    branches: [feature/pearl-beta5-platforms]
+    paths: ['pearl/**', '.github/workflows/pearl-beta5.yml']
+permissions:
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+            cpu: arm64
+            helper: arm64
+            checksum: 9a01239dc2fbdb1af4b7ea7230db612069ae2e6a2ca4466ee70e18b04b7156e3
+          - runner: macos-15-intel
+            arch: x64
+            cpu: x86_64
+            helper: amd64
+            checksum: f64432dc7b116f78f70853900cc2bb2fd8bc2d9b38acd704b23dcdce2cacfa97
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: pearl
+    env:
+      ARCH: ${{ matrix.arch }}
+      CPU: ${{ matrix.cpu }}
+      HELPER: ${{ matrix.helper }}
+      CHECKSUM: ${{ matrix.checksum }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare native dependencies
+        run: |
+          test "$(uname -m)" = "$CPU"
+          npm ci --no-audit --no-fund
+          mkdir -p mac-tools
+          curl -fLsS --retry 3 "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-darwin-$HELPER.tgz" -o helper.tgz
+          echo "$CHECKSUM  helper.tgz" | shasum -a 256 --check
+          tar -xzf helper.tgz -C mac-tools cloudflared
+          chmod +x mac-tools/cloudflared
+          mac-tools/cloudflared --version
+          npx --no-install electron scripts/render-pearl-icon.cjs
+      - name: Build and check Pearl
+        run: |
+          npm run build
+          npx --no-install tsc --noEmit
+          node tests/direct-tiktok.cjs
+          node tests/gift-diamonds.cjs
+          npx --no-install electron-builder --mac --dir --"$ARCH" --config electron-builder.beta.cjs --publish never
+      - name: Verify app and build disk image
+        run: |
+          app="$(find release-pearl-beta5 -maxdepth 2 -name 'Pearl Beta.app' -print -quit)"
+          test -d "$app"
+          res="$app/Contents/Resources"
+          lipo -verify_arch "$CPU" "$app/Contents/MacOS/Pearl Beta"
+          lipo -verify_arch "$CPU" "$res/cloudflared"
+          test ! -f "$res/cloudflared.exe"
+          test ! -f "$res/visual-ocr.ps1"
+          "$res/cloudflared" --version
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          node tests/direct-only.cjs "$res/app.asar"
+          STREAMPULSE_TEST_PACKAGE="$PWD/$res/app.asar" npm run beta:check
+          mkdir image
+          ditto "$app" "image/Pearl Beta.app"
+          ln -s /Applications image/Applications
+          dmg="Pearl-Beta-0.1.0-beta.5-$ARCH.dmg"
+          hdiutil create -fs HFS+ -volname "Pearl Beta" -srcfolder image -format UDZO "$dmg"
+          hdiutil verify "$dmg"
+          shasum -a 256 "$dmg" > "$dmg.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pearl-Beta-5-${{ matrix.arch }}
+          path: pearl/*.dmg*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

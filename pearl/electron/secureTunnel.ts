@@ -10,7 +10,11 @@ let connected = false;
 let permanent = false;
 let lastError = "";
 
-function executablePath() { return app.isPackaged ? path.join(process.resourcesPath, "cloudflared.exe") : path.join(app.getAppPath(), "resources", "cloudflared.exe"); }
+function executablePath() {
+  const helper=process.platform==='darwin'?'cloudflared':'cloudflared.exe';
+  if(app.isPackaged)return path.join(process.resourcesPath,helper);
+  return process.platform==='darwin'?path.join(app.getAppPath(),'mac-tools',helper):path.join(app.getAppPath(),'..','resources',helper);
+}
 export function normalizeHostname(value: string) { return String(value || "").trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0].replace(/\.$/, ""); }
 export function extractTunnelToken(value: string) { return String(value || "").match(/\b(eyJ[A-Za-z0-9._-]+)\b/)?.[1] || ""; }
 export function getSecureOverlayInfo() { return { processRunning: Boolean(tunnelProcess && !tunnelProcess.killed && tunnelProcess.exitCode === null), connected, permanent, overlayUrl: connected && publicUrl ? `${publicUrl}/overlay/gifts?v=24-repeat` : "", error: lastError }; }

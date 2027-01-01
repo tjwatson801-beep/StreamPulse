@@ -7,7 +7,7 @@ let root,window;
 app.whenReady().then(async()=>{
  try {
  root=await fs.mkdtemp(path.join(app.getPath('temp'),'streampulse-beta-main-'));
- const manifest=require(path.join(packageRoot,'package.json'));assert.equal(manifest.version,'0.1.0-beta.4');assert.equal(manifest.name,'pearl-beta');
+ const manifest=require(path.join(packageRoot,'package.json'));assert.equal(manifest.version,'0.1.0-beta.5');assert.equal(manifest.name,'pearl-beta');
  const personal=path.join(root,'Pearl Preview');await fs.mkdir(personal);await fs.writeFile(path.join(personal,'settings.json'),JSON.stringify({username:'DoNotLoad',permanentOverlayHostname:'personal.example'}));
  const handlers={};let updateRequests=0;
  const updater=require('electron-updater').autoUpdater;updater.checkForUpdates=async()=>{updateRequests++;throw Error('Beta should never check alpha updates');};
@@ -26,7 +26,7 @@ app.whenReady().then(async()=>{
  const run=code=>window.webContents.executeJavaScript(code);
  assert.ok(await run("document.body.textContent.includes('Set up your Pearl') && document.querySelector('.brand').textContent.includes('Beta')"));
  assert.equal(await run("Array.from(document.querySelectorAll('main select')).find(select => Array.from(select.options).some(option => option.value === 'direct'))?.value"),'direct');
- assert.equal((await run('window.streamPulseCore.info()')).version,'0.1.0-beta.4');
+ assert.equal((await run('window.streamPulseCore.info()')).version,'0.1.0-beta.5');
  assert.equal((await run('window.streamPulseCore.load()')).username,undefined,'Alpha settings must not migrate silently');
  assert.equal((await run('window.streamPulseCore.credentialStatus()')).hasTunnelCredential,false);assert.equal(config.token,'');assert.equal(config.hostname,'');
  assert.equal((await run('window.streamPulseCore.updateCheck()')).phase,'manual');assert.equal(updateRequests,0);assert.equal((await run('window.streamPulseCore.credits.load()')).sessions.length,0);

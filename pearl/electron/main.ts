@@ -155,7 +155,7 @@ async function createWindow() {
   try { setLikesAppearance(JSON.parse(await fs.readFile(statePath(), "utf8"))); } catch { setLikesAppearance({}); }
   await startOverlayServer();
   await startSecureTunnel(await tunnelConfig());
-  window = new BrowserWindow({ width: 1180, height: 780, minWidth: 940, minHeight: 620, backgroundColor: "#101827", title: "Pearl", icon: app.isPackaged ? path.join(process.resourcesPath, "pearl-icon.ico") : path.join(__dirname, "../assets/pearl-icon.ico"), webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, autoplayPolicy: "no-user-gesture-required" } });
+  window = new BrowserWindow({ width: 1180, height: 780, minWidth: 940, minHeight: 620, backgroundColor: "#101827", title: "Pearl", icon: process.platform==='darwin' ? undefined : app.isPackaged ? path.join(process.resourcesPath, "pearl-icon.ico") : path.join(__dirname, "../assets/pearl-icon.ico"), webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, autoplayPolicy: "no-user-gesture-required" } });
   window.on("close", event => { if (!closing) { event.preventDefault(); void requestClose(); } });
   window.on("closed", () => { window = null; });
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));

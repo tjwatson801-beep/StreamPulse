@@ -6,7 +6,7 @@ export const videoBinary = (name: string) => name + (process.platform === 'win32
 export const hasVideoTools = (folder: string) => ['ffmpeg','ffprobe'].every(name => existsSync(path.join(folder, videoBinary(name))));
 
 export async function discoverVideoTools(downloads: string, resources: string) {
-  const directories = [path.join(resources, 'video-tools'), ...(process.env.PATH || '').split(path.delimiter).filter(Boolean)];
+  const directories = [path.join(resources, 'video-tools'), ...(process.platform==='darwin'?['/opt/homebrew/bin','/usr/local/bin']:[]), ...(process.env.PATH || '').split(path.delimiter).filter(Boolean)];
   for (const folder of directories) if (hasVideoTools(folder)) return folder;
   // Support the usual extracted FFmpeg download without recursively searching the user's files.
   try {
