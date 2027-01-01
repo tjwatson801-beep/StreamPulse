@@ -6,7 +6,7 @@ if(!packageRoot)throw Error('Set STREAMPULSE_TEST_PACKAGE to the beta app.asar.'
 let root,window;
 app.whenReady().then(async()=>{
  try {
- root=await fs.mkdtemp(path.join(app.getPath('temp'),'streampulse-beta-main-'));
+ root=process.env.PEARL_SMOKE_ROOT || await fs.mkdtemp(path.join(app.getPath('temp'),'streampulse-beta-main-'));
  const manifest=require(path.join(packageRoot,'package.json'));assert.equal(manifest.version,'0.1.0-beta.5');assert.equal(manifest.name,'pearl-beta');
  const personal=path.join(root,'Pearl Preview');await fs.mkdir(personal);await fs.writeFile(path.join(personal,'settings.json'),JSON.stringify({username:'DoNotLoad',permanentOverlayHostname:'personal.example'}));
  const handlers={};let updateRequests=0;
@@ -36,5 +36,5 @@ app.whenReady().then(async()=>{
  Object.defineProperty(process,'resourcesPath',savedResources);
  console.log('Beta packaged main passed: beta version, separate fresh settings, no Preview domain/credentials, Direct first-run choice, manual updates and empty Credits Manager.');
  }catch(e){console.error(e);process.exitCode=1;}
- finally{window?.destroy();if(root)await fs.rm(root,{recursive:true,force:true});app.exit(process.exitCode||0);}
+ finally{window?.destroy();app.exit(process.exitCode||0);}
 });
